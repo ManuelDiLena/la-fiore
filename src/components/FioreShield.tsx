@@ -3,7 +3,7 @@ type ShieldProps = {
   withName?: boolean
 }
 
-export function Shield({ className, withName = true }: ShieldProps) {
+export function FioreShield({ className, withName = true }: ShieldProps) {
   return (
     <svg
       viewBox="0 0 200 230"

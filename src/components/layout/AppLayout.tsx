@@ -1,6 +1,6 @@
 import { Menu } from "lucide-react"
 import { Outlet } from "react-router"
-import { Shield } from "@/components/Shield"
+import { FioreShield } from "@/components/FioreShield"
 import { Sidebar } from "@/components/layout/Sidebar"
 import { Button } from "@/components/ui/button"
 import {
@@ -31,7 +31,7 @@ export function AppLayout() {
         >
           <Menu className="size-6" />
         </Button>
-        <Shield className="w-8" withName={false} />
+        <FioreShield className="w-8" withName={false} />
         <span className="font-bold">La Fiore</span>
       </header>
       {/* Mobile: drop-down menu */}

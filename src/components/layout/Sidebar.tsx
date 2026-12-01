@@ -1,5 +1,5 @@
 import { NavLink } from "react-router"
-import { Shield } from "@/components/Shield"
+import { FioreShield } from "@/components/FioreShield"
 import { navItems } from "@/config/navigation"
 import { cn } from "@/lib/utils"
 
@@ -11,7 +11,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b border-sidebar-border p-4">
-        <Shield className="w-11 shrink-0" withName={false} />
+        <FioreShield className="w-11 shrink-0" withName={false} />
         <div>
           <p className="text-lg leading-tight font-bold">La Fiore</p>
           <p className="text-xs text-lavanda">Fútbol 7</p>
