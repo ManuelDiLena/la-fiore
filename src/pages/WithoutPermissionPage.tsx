@@ -6,9 +6,9 @@ export function WithoutPermissionPage() {
   return (
     <section className="flex flex-col items-center gap-4 py-16 text-center">
       <Lock className="size-10 text-lavanda" aria-hidden="true" />
-      <h1 className="text-xl font-semibold">You do not have permission to view this section</h1>
+      <h1 className="text-xl font-semibold">No tienes permiso para ver esta sección</h1>
       <Link to="/login" onClick={() => void logOut()} className="text-lavanda underline underline-offset-4">
-        Return to Login
+        Volver al login
       </Link>
     </section>
   )

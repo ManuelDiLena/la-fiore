@@ -9,15 +9,15 @@ export function NoAccessPage() {
   const member = useAuthStore((state) => state.member)
   const error = useAuthStore((state) => state.error)
 
-  let title = "Your account does not have access"
-  let text = `The email ${session?.user.email ?? ""} is not listed among the team members. Ask the administrator to add him and reload the page.`
+  let title = "Tu cuenta no tiene acceso"
+  let text = `El correo ${session?.user.email ?? ""} no aparece en la lista de miembros del equipo. Pide al capitán que lo añada y recarga la página.`
 
   if (error) {
-    title = "Your access could not be verified"
+    title = "No se ha podido verificar tu acceso"
     text = error
   } else if (member && !member.active) {
-    title = "Your access is disabled"
-    text = "Speak with the administrator or the team captain."
+    title = "Tu acceso está deshabilitado"
+    text = "Habla con el admin o con el capitán del equipo."
   }
 
   return (

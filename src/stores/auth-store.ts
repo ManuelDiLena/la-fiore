@@ -33,7 +33,7 @@ async function loadMember(userId: string) {
   useAuthStore.setState({
     loading: false,
     member: data,
-    error: error ? "Your access could not be verified. Please reload the page." : null,
+    error: error ? "  No se ha podido verificar tu acceso. Por favor, recarga la página." : null,
   })
 }
 
