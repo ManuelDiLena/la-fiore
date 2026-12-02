@@ -9,12 +9,14 @@ import {
   Volleyball,
   type LucideIcon,
 } from "lucide-react"
+import type { Role } from "@/stores/auth-store"
 
 export type NavItem = {
   path: string
   label: string
   description: string
   icon: LucideIcon
+  roles?: Role[] 
 }
 
 export const navItems: NavItem[] = [
@@ -65,5 +67,6 @@ export const navItems: NavItem[] = [
     label: "Administración",
     description: "Gestión del equipo y permisos",
     icon: Settings,
+    roles: ["admin"],
   },
 ]

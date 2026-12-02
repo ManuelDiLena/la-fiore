@@ -6,6 +6,8 @@ import { Dashboard } from "@/pages/Dashboard"
 import { Login } from "@/pages/Login"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProvisionalPage } from "@/pages/ProvisionalPage"
+import { RouteBasedRole } from "@/components/auth/RouteBasedRole"
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { startAuth, useAuthStore } from "@/stores/auth-store"
 
 export default function App() {
@@ -24,21 +26,31 @@ export default function App() {
     )
   }
 
-  return (
+    return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route element={<AppLayout />}>
-        <Route index element={<Dashboard />} />
-        {navItems
-          .filter((item) => item.path !== "/")
-          .map((item) => (
-            <Route
-              key={item.path}
-              path={item.path}
-              element={<ProvisionalPage item={item} />}
-            />
-          ))}
-        <Route path="*" element={<NotFoundPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<Dashboard />} />
+          {navItems
+            .filter((item) => item.path !== "/")
+            .map((item) => (
+              <Route
+                key={item.path}
+                path={item.path}
+                element={
+                  item.roles ? (
+                    <RouteBasedRole roles={item.roles}>
+                      <ProvisionalPage item={item} />
+                    </RouteBasedRole>
+                  ) : (
+                    <ProvisionalPage item={item} />
+                  )
+                }
+              />
+            ))}
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
       </Route>
     </Routes>
   )

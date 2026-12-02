@@ -3,12 +3,18 @@ import { FioreShield } from "@/components/FioreShield"
 import { UserPanel } from "@/components/layout/UserPanel"
 import { navItems } from "@/config/navigation"
 import { cn } from "@/lib/utils"
+import { useAuthStore } from "@/stores/auth-store"
 
 type SidebarProps = {
   onNavigate?: () => void
 }
 
 export function Sidebar({ onNavigate }: SidebarProps) {
+  const role = useAuthStore((state) => state.member?.rol)
+  const items = navItems.filter(
+    (item) => !item.roles || (role !== undefined && item.roles.includes(role)),
+  )
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b border-sidebar-border p-4">
@@ -20,7 +26,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       </div>
       <nav aria-label="Principal" className="flex-1 overflow-y-auto p-3">
         <ul className="flex flex-col gap-1">
-          {navItems.map(({ path, label, icon: Icon }) => (
+          {items.map(({ path, label, icon: Icon }) => (
             <li key={path}>
               <NavLink
                 to={path}
