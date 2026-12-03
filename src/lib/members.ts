@@ -2,7 +2,7 @@ import { supabase } from "@/lib/supabase"
 import type { Role } from "@/stores/auth-store"
 import type { Database } from "@/types/database"
 
-export type adminMember = Database["public"]["Tables"]["members"]["Row"]
+export type AdminMember = Database["public"]["Tables"]["members"]["Row"]
 
 // Actions return an error message, or null if everything went well.
 type Result = string | null

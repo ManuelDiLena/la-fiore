@@ -1,5 +1,6 @@
 import { Pencil, UserPlus } from "lucide-react"
 import { useState } from "react"
+import { NicknameDialog } from "@/components/squad/NicknameDialog"
 import { PlayerDialog } from "@/components/squad/PlayerDialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -16,10 +17,18 @@ type Filter = Position | "todas"
 type CardProps = {
   player: Player
   isMy: boolean
+  showWithoutLinking?: boolean
   onEdit?: () => void
+  labelEdit?: string
 }
 
-function PlayerCard({ player, isMy, onEdit }: CardProps) {
+function PlayerCard({
+  player,
+  isMy,
+  showWithoutLinking,
+  onEdit,
+  labelEdit,
+}: CardProps) {
   const position = positions.find((p) => p.value === player.position)
   const status = statesPlayer.find((e) => e.value === player.status)
   const showStatus = player.active && player.status !== "disponible"
@@ -45,6 +54,9 @@ function PlayerCard({ player, isMy, onEdit }: CardProps) {
             )}
             {isMy && <Badge variant="outline">Tú</Badge>}
             {!player.active && <Badge variant="outline">Fuera del equipo</Badge>}
+            {showWithoutLinking && player.active && player.member_id === null && (
+              <Badge variant="outline">Sin vincular</Badge>
+            )}
           </div>
           {showStatus && player.reason_status && (
             <p className="mt-2 text-xs text-muted-foreground">
@@ -56,7 +68,7 @@ function PlayerCard({ player, isMy, onEdit }: CardProps) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Editar a ${player.fullname}`}
+            aria-label={labelEdit}
             onClick={onEdit}
           >
             <Pencil aria-hidden="true" />
@@ -71,10 +83,12 @@ export function Squad() {
   const { players, loading, error, reload } = usePlayers()
   const myId = useAuthStore((state) => state.member?.id)
   const role = useAuthStore((state) => state.member?.rol)
-  const [filter, setFilter] = useState<Filter>("todas")
+  const [filter, setFiltro] = useState<Filter>("todas")
   const [edition, setEdition] = useState<Player | null | undefined>(undefined)
+  const [editingNickname, setEditingNickname] = useState<Player | undefined>(undefined)
 
-  const isStaff = role === "admin" || role === "capitan"
+  const isAdmin = role === "admin"
+  const isStaff = isAdmin || role === "capitan"
   const activePlayers = players.filter((p) => p.active)
   const outPlayers = players.filter((p) => !p.active)
   const notAvailablePlayers = activePlayers.filter((p) => p.status !== "disponible").length
@@ -87,6 +101,23 @@ export function Squad() {
 
   const isMy = (player: Player) =>
     player.member_id !== null && player.member_id === myId
+
+  // Staff: edit any profile. Player: only the nickname of their own profile.
+  const actionEdit = (player: Player) => {
+    if (isStaff) {
+      return {
+        onEdit: () => setEdition(player),
+        labelEdit: `Editar a ${player.fullname}`,
+      }
+    }
+    if (isMy(player)) {
+      return {
+        onEdit: () => setEditingNickname(player),
+        labelEdit: "Editar mi apodo",
+      }
+    }
+    return {}
+  }
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
@@ -138,7 +169,7 @@ export function Squad() {
                     size="sm"
                     variant={filter === f.value ? "default" : "outline"}
                     aria-pressed={filter === f.value}
-                    onClick={() => setFilter(f.value)}
+                    onClick={() => setFiltro(f.value)}
                   >
                     {f.name}
                   </Button>
@@ -153,7 +184,8 @@ export function Squad() {
                       <PlayerCard
                         player={player}
                         isMy={isMy(player)}
-                        onEdit={isStaff ? () => setEdition(player) : undefined}
+                        showWithoutLinking={isAdmin}
+                        {...actionEdit(player)}
                       />
                     </li>
                   ))}
@@ -170,7 +202,7 @@ export function Squad() {
                     <PlayerCard
                       player={player}
                       isMy={isMy(player)}
-                      onEdit={isStaff ? () => setEdition(player) : undefined}
+                      {...actionEdit(player)}
                     />
                   </li>
                 ))}
@@ -182,9 +214,20 @@ export function Squad() {
       {edition !== undefined && (
         <PlayerDialog
           player={edition}
+          players={players}
           onClose={() => setEdition(undefined)}
           onSave={() => {
             setEdition(undefined)
+            void reload()
+          }}
+        />
+      )}
+      {editingNickname && (
+        <NicknameDialog
+          player={editingNickname}
+          onClose={() => setEditingNickname(undefined)}
+          onSave={() => {
+            setEditingNickname(undefined)
             void reload()
           }}
         />

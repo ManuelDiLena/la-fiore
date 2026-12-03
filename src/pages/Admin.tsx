@@ -31,14 +31,14 @@ import {
   createMember,
   listMembers,
   errorMessage,
-  type adminMember,
+  type AdminMember,
 } from "@/lib/members"
 import { useAuthStore, type Role } from "@/stores/auth-store"
 
 type Execute = (action: () => Promise<string | null>) => Promise<boolean>
 
 type RowProps = {
-  member: adminMember
+  member: AdminMember
   isMy: boolean
   busy: boolean
   execute: Execute
@@ -127,7 +127,7 @@ function RowMember({ member, isMy, busy, execute }: RowProps) {
 
 export function Admin() {
   const myId = useAuthStore((state) => state.member?.id)
-  const [members, setMembers] = useState<adminMember[]>([])
+  const [members, setMembers] = useState<AdminMember[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)

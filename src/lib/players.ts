@@ -12,6 +12,7 @@ export type PlayerData = {
   position: Position
   status: PlayerStatus
   reason_status: string | null
+  member_id?: string | null
 }
 
 type Result = string | null
@@ -30,6 +31,10 @@ function errorMessage(error: { code?: string; message: string }) {
     return "Indica el motivo cuando eliges «Otro motivo»."
   if (m.includes("players_long_reason_status"))
     return "El motivo puede tener 140 caracteres como máximo."
+  if (m.includes("players_member_id_key"))
+    return "Ese acceso ya está vinculado a otra ficha."
+  if (m.includes("administrator"))
+    return "Solo el administrador puede vincular fichas con accesos."
   if (error.code === "42501") return "No tienes permiso para hacer esto."
   return "Algo ha fallado. Inténtalo de nuevo."
 }
