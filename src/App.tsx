@@ -5,6 +5,7 @@ import { navItems } from "@/config/navigation"
 import { Dashboard } from "@/pages/Dashboard"
 import { Login } from "@/pages/Login"
 import { Admin } from "@/pages/Admin"
+import { Squad } from "@/pages/Squad"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProvisionalPage } from "@/pages/ProvisionalPage"
 import { RouteBasedRole } from "@/components/auth/RouteBasedRole"
@@ -16,6 +17,7 @@ import type { ReactElement } from "react"
 // Actual pages; those not listed here use the temporary page.
 const realPages: Record<string, ReactElement> = {
   "/administracion": <Admin />,
+  "/plantilla": <Squad />,
 }
 
 export default function App() {
