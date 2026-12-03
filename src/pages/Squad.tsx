@@ -1,4 +1,6 @@
+import { Pencil, UserPlus } from "lucide-react"
 import { useState } from "react"
+import { PlayerDialog } from "@/components/squad/PlayerDialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -11,8 +13,14 @@ import { useAuthStore } from "@/stores/auth-store"
 
 type Filter = Position | "todas"
 
-function PlayerCard({ player, isMy }: { player: Player; isMy: boolean }) {
-  const Position = positions.find((p) => p.value === player.position)
+type CardProps = {
+  player: Player
+  isMy: boolean
+  onEdit?: () => void
+}
+
+function PlayerCard({ player, isMy, onEdit }: CardProps) {
+  const position = positions.find((p) => p.value === player.position)
   const status = statesPlayer.find((e) => e.value === player.status)
   const showStatus = player.active && player.status !== "disponible"
 
@@ -31,7 +39,7 @@ function PlayerCard({ player, isMy }: { player: Player; isMy: boolean }) {
             <p className="truncate text-sm text-lavanda">“{player.nickname}”</p>
           )}
           <div className="mt-1 flex flex-wrap gap-2">
-            <Badge variant="secondary">{Position?.name}</Badge>
+            <Badge variant="secondary">{position?.name}</Badge>
             {showStatus && (
               <Badge className={status?.className}>{status?.name}</Badge>
             )}
@@ -44,6 +52,16 @@ function PlayerCard({ player, isMy }: { player: Player; isMy: boolean }) {
             </p>
           )}
         </div>
+        {onEdit && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Editar a ${player.fullname}`}
+            onClick={onEdit}
+          >
+            <Pencil aria-hidden="true" />
+          </Button>
+        )}
       </CardContent>
     </Card>
   )
@@ -54,6 +72,7 @@ export function Squad() {
   const myId = useAuthStore((state) => state.member?.id)
   const role = useAuthStore((state) => state.member?.rol)
   const [filter, setFilter] = useState<Filter>("todas")
+  const [edition, setEdition] = useState<Player | null | undefined>(undefined)
 
   const isStaff = role === "admin" || role === "capitan"
   const activePlayers = players.filter((p) => p.active)
@@ -66,15 +85,26 @@ export function Squad() {
     ...positions.map((p) => ({ value: p.value, name: p.plural })),
   ]
 
+  const isMy = (player: Player) =>
+    player.member_id !== null && player.member_id === myId
+
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <div>
-        <h1 className="text-2xl font-bold md:text-3xl">Plantilla</h1>
-        <p className="text-muted-foreground">
-          Jugadores, dorsales y positions
-          {!loading && !error && ` · ${activePlayers.length} en activo`}
-          {!loading && !error && notAvailablePlayers > 0 && ` · ${notAvailablePlayers} no disponibles`}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold md:text-3xl">Plantilla</h1>
+          <p className="text-muted-foreground">
+            Jugadores, dorsales y posiciones
+            {!loading && !error && ` · ${activePlayers.length} en activo`}
+            {!loading && !error && notAvailablePlayers > 0 && ` · ${notAvailablePlayers} no disponibles`}
+          </p>
+        </div>
+        {isStaff && (
+          <Button onClick={() => setEdition(null)}>
+            <UserPlus aria-hidden="true" />
+            Añadir jugador
+          </Button>
+        )}
       </div>
       {loading && (
         <p role="status" className="text-muted-foreground">
@@ -95,7 +125,7 @@ export function Squad() {
             <Card>
               <CardContent className="py-12 text-center text-muted-foreground">
                 {isStaff
-                  ? "Todavía no hay players en la plantilla."
+                  ? "Todavía no hay jugadores en la plantilla."
                   : "El equipo aún no ha cargado la plantilla."}
               </CardContent>
             </Card>
@@ -115,14 +145,15 @@ export function Squad() {
                 ))}
               </div>
               {visiblePlayers.length === 0 ? (
-                <p className="text-muted-foreground">No hay players en esta posición.</p>
+                <p className="text-muted-foreground">No hay jugadores en esta posición.</p>
               ) : (
                 <ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
                   {visiblePlayers.map((player) => (
                     <li key={player.id}>
                       <PlayerCard
                         player={player}
-                        isMy={player.member_id !== null && player.member_id === myId}
+                        isMy={isMy(player)}
+                        onEdit={isStaff ? () => setEdition(player) : undefined}
                       />
                     </li>
                   ))}
@@ -138,7 +169,8 @@ export function Squad() {
                   <li key={player.id}>
                     <PlayerCard
                       player={player}
-                      isMy={player.member_id !== null && player.member_id === myId}
+                      isMy={isMy(player)}
+                      onEdit={isStaff ? () => setEdition(player) : undefined}
                     />
                   </li>
                 ))}
@@ -146,6 +178,16 @@ export function Squad() {
             </section>
           )}
         </>
+      )}
+      {edition !== undefined && (
+        <PlayerDialog
+          player={edition}
+          onClose={() => setEdition(undefined)}
+          onSave={() => {
+            setEdition(undefined)
+            void reload()
+          }}
+        />
       )}
     </div>
   )
