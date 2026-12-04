@@ -1,5 +1,6 @@
 import { Pencil, UserPlus } from "lucide-react"
 import { useState } from "react"
+import { Link } from "react-router"
 import { NicknameDialog } from "@/components/squad/NicknameDialog"
 import { PlayerDialog } from "@/components/squad/PlayerDialog"
 import { Badge } from "@/components/ui/badge"
@@ -34,7 +35,7 @@ function PlayerCard({
   const showStatus = player.active && player.status !== "disponible"
 
   return (
-    <Card className={cn(!player.active && "opacity-60")}>
+    <Card className={cn("relative", !player.active && "opacity-60")}>
       <CardContent className="flex items-center gap-4">
         <span
           className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-primary-foreground tabular-nums"
@@ -43,7 +44,14 @@ function PlayerCard({
           {player.dorsal ?? "–"}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{player.fullname}</p>
+          <p className="truncate font-semibold">
+            <Link
+              to={`/plantilla/${player.id}`}
+              className="hover:underline after:absolute after:inset-0"
+            >
+              {player.fullname}
+            </Link>
+          </p>
           {player.nickname && (
             <p className="truncate text-sm text-lavanda">“{player.nickname}”</p>
           )}
@@ -68,6 +76,7 @@ function PlayerCard({
           <Button
             variant="ghost"
             size="icon"
+            className="relative z-10"
             aria-label={labelEdit}
             onClick={onEdit}
           >
