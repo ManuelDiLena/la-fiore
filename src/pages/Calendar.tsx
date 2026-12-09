@@ -1,18 +1,27 @@
+import { Plus } from "lucide-react"
 import { useState } from "react"
+import { MatchDialog } from "@/components/calendar/MatchDialog"
+import { ResultDialog } from "@/components/calendar/ResultDialog"
 import { MatchRow } from "@/components/calendar/MatchRow"
 import { Button } from "@/components/ui/button"
 import { useLeague } from "@/hooks/useLeague"
 import { dayOfMatch, formatLongDateMatch } from "@/lib/format"
 import { teamPlaying, nextMatch, type Match } from "@/lib/matches"
+import { useAuthStore } from "@/stores/auth-store"
 
 type View = "upcoming" | "played"
 type Scope = "fiore" | "league"
 
 export function Calendar() {
   const { league, loading, error, reload } = useLeague()
+  const role = useAuthStore((state) => state.member?.rol)
   const [view, setView] = useState<View>("upcoming")
   const [scope, setScope] = useState<Scope>("fiore")
   const [now] = useState(() => new Date())
+  const [edition, setEdition] = useState<Match | null | undefined>(undefined)
+  const [withResult, setWithResult] = useState<Match | undefined>(undefined)
+
+  const isStaff = role === "admin" || role === "capitan"
 
   const header = (
     <div>
@@ -59,27 +68,36 @@ export function Calendar() {
     )
   }
 
-  const own = league.teams.find((t) => t.is_own)
-  const teams = new Map(league.teams.map((t) => [t.id, t]))
-  const fromScope = league.matches.filter(
-    (p) => scope === "league" || !own || teamPlaying(p, own.id),
-  )
+  const own = league.teams.find((e) => e.is_own)
+  const teams = new Map(league.teams.map((e) => [e.id, e]))
+  const fromScope = league.matches.filter((m) => scope === "league" || !own || teamPlaying(m, own.id))
   const upcoming = fromScope.filter((m) => m.status !== "jugado")
   const played = fromScope.filter((m) => m.status === "jugado")
   const shown = view === "upcoming" ? upcoming : played
   const next = own ? nextMatch(league.matches, own.id, now) : undefined
+  const places = [
+    ...new Set(league.matches.map((m) => m.place).filter((l): l is string => l !== null)),
+  ].sort()
 
-  const perDay = new Map<number, Match[]>()
+  const byMatchDay = new Map<number, Match[]>()
   for (const match of shown) {
-    perDay.set(match.match_day, [...(perDay.get(match.match_day) ?? []), match])
+    byMatchDay.set(match.match_day, [...(byMatchDay.get(match.match_day) ?? []), match])
   }
-  const sessions = [...perDay.keys()].sort((a, b) =>
+  const sessions = [...byMatchDay.keys()].sort((a, b) =>
     view === "upcoming" ? a - b : b - a,
   )
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      {header}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        {header}
+        {isStaff && (
+          <Button onClick={() => setEdition(null)}>
+            <Plus aria-hidden="true" />
+            Añadir partido
+          </Button>
+        )}
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2" role="group" aria-label="Tipo de partidos">
           <Button
@@ -99,7 +117,7 @@ export function Calendar() {
             Disputados ({played.length})
           </Button>
         </div>
-        <div className="flex gap-2" role="group" aria-label="Qué partidos ver?">
+        <div className="flex gap-2" role="group" aria-label="Qué partidos ver">
           <Button
             size="sm"
             variant={scope === "fiore" ? "secondary" : "outline"}
@@ -126,7 +144,7 @@ export function Calendar() {
         </p>
       ) : (
         sessions.map((nbr) => {
-          const matches = perDay.get(nbr) ?? []
+          const matches = byMatchDay.get(nbr) ?? []
           const first = matches
             .map((m) => m.date)
             .filter((f): f is string => f !== null)
@@ -152,15 +170,42 @@ export function Calendar() {
                     match={match}
                     teams={teams}
                     ownId={own?.id}
-                    dayMatch={first ? dayOfMatch(first) : null}
+                    matchDay={first ? dayOfMatch(first) : null}
                     isNext={match.id === next?.id}
                     now={now}
+                    onEdit={isStaff ? () => setEdition(match) : undefined}
+                    onResult={isStaff ? () => setWithResult(match) : undefined}
                   />
                 ))}
               </ul>
             </section>
           )
         })
+      )}
+      {edition !== undefined && (
+        <MatchDialog
+          match={edition}
+          seassonId={league.season.id}
+          teams={league.teams}
+          places={places}
+          firstMatchDay={next?.match_day ?? 1}
+          onClose={() => setEdition(undefined)}
+          onSave={() => {
+            setEdition(undefined)
+            void reload()
+          }}
+        />
+      )}
+      {withResult && (
+        <ResultDialog
+          match={withResult}
+          teams={teams}
+          onClose={() => setWithResult(undefined)}
+          onSave={() => {
+            setWithResult(undefined)
+            void reload()
+          }}
+        />
       )}
     </div>
   )
