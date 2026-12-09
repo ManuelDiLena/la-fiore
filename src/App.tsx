@@ -6,6 +6,7 @@ import { Dashboard } from "@/pages/Dashboard"
 import { Login } from "@/pages/Login"
 import { Admin } from "@/pages/Admin"
 import { Squad } from "@/pages/Squad"
+import { Calendar } from "@/pages/Calendar"
 import { PlayerProfile } from "@/pages/PlayerProfile"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProvisionalPage } from "@/pages/ProvisionalPage"
@@ -19,6 +20,7 @@ import type { ReactElement } from "react"
 const realPages: Record<string, ReactElement> = {
   "/administracion": <Admin />,
   "/plantilla": <Squad />,
+  "/calendario": <Calendar />,
 }
 
 export default function App() {
