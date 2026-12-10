@@ -7,6 +7,7 @@ import { Login } from "@/pages/Login"
 import { Admin } from "@/pages/Admin"
 import { Squad } from "@/pages/Squad"
 import { Calendar } from "@/pages/Calendar"
+import { MatchDetail } from "@/pages/MatchDetail"
 import { PlayerProfile } from "@/pages/PlayerProfile"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProvisionalPage } from "@/pages/ProvisionalPage"
@@ -66,6 +67,7 @@ export default function App() {
               )
             })}
           <Route path="/plantilla/:id" element={<PlayerProfile />} />
+          <Route path="/partidos/:id" element={<MatchDetail />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

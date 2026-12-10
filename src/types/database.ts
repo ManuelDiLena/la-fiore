@@ -14,6 +14,93 @@ export type Database = {
   }
   public: {
     Tables: {
+      contributions: {
+        Row: {
+          created_at: string
+          match_id: string
+          player_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          match_id: string
+          player_id: string
+        }
+        Update: {
+          created_at?: string
+          match_id?: string
+          player_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contributions_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contributions_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      goals: {
+        Row: {
+          assistant_id: string | null
+          created_at: string
+          id: string
+          match_id: string
+          own_goal: boolean
+          player_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assistant_id?: string | null
+          created_at?: string
+          id?: string
+          match_id: string
+          own_goal?: boolean
+          player_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          assistant_id?: string | null
+          created_at?: string
+          id?: string
+          match_id?: string
+          own_goal?: boolean
+          player_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_assistant_fkey"
+            columns: ["match_id", "assistant_id"]
+            isOneToOne: false
+            referencedRelation: "contributions"
+            referencedColumns: ["match_id", "player_id"]
+          },
+          {
+            foreignKeyName: "goals_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "goals_player_fkey"
+            columns: ["match_id", "player_id"]
+            isOneToOne: false
+            referencedRelation: "contributions"
+            referencedColumns: ["match_id", "player_id"]
+          },
+        ]
+      }
       matches: {
         Row: {
           away_id: string
