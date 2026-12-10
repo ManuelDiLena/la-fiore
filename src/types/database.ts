@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      availability: {
+        Row: {
+          created_at: string
+          match_id: string
+          player_id: string
+          response: Database["public"]["Enums"]["availability_response"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          match_id: string
+          player_id: string
+          response: Database["public"]["Enums"]["availability_response"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          match_id?: string
+          player_id?: string
+          response?: Database["public"]["Enums"]["availability_response"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "availability_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contributions: {
         Row: {
           created_at: string
@@ -103,6 +143,7 @@ export type Database = {
       }
       matches: {
         Row: {
+          applications_closed_at: string | null
           away_id: string
           created_at: string
           date: string | null
@@ -118,6 +159,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          applications_closed_at?: string | null
           away_id: string
           created_at?: string
           date?: string | null
@@ -132,6 +174,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          applications_closed_at?: string | null
           away_id?: string
           created_at?: string
           date?: string | null
@@ -392,6 +435,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      availability_response: "si" | "no" | "duda"
       match_status: "programado" | "jugado" | "aplazado"
       player_position: "arquero" | "defensa" | "mediocampista" | "delantero"
       player_status: "disponible" | "lesionado" | "ausente" | "otro"
@@ -523,6 +567,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      availability_response: ["si", "no", "duda"],
       match_status: ["programado", "jugado", "aplazado"],
       player_position: ["arquero", "defensa", "mediocampista", "delantero"],
       player_status: ["disponible", "lesionado", "ausente", "otro"],

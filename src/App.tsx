@@ -9,6 +9,7 @@ import { Squad } from "@/pages/Squad"
 import { Calendar } from "@/pages/Calendar"
 import { MatchDetail } from "@/pages/MatchDetail"
 import { PlayerProfile } from "@/pages/PlayerProfile"
+import { CallUps } from "@/pages/CallUps"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProvisionalPage } from "@/pages/ProvisionalPage"
 import { RouteBasedRole } from "@/components/auth/RouteBasedRole"
@@ -22,6 +23,7 @@ const realPages: Record<string, ReactElement> = {
   "/administracion": <Admin />,
   "/plantilla": <Squad />,
   "/calendario": <Calendar />,
+  "/convocatorias": <CallUps />,
 }
 
 export default function App() {
