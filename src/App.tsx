@@ -1,7 +1,9 @@
+import type { ReactElement } from "react"
 import { useEffect } from "react"
 import { Route, Routes } from "react-router"
 import { AppLayout } from "@/components/layout/AppLayout"
 import { navItems } from "@/config/navigation"
+import { Management } from "@/pages/Management"
 import { Dashboard } from "@/pages/Dashboard"
 import { Login } from "@/pages/Login"
 import { NotFoundPage } from "@/pages/NotFoundPage"
@@ -9,6 +11,11 @@ import { TemporaryPage } from "@/pages/TemporaryPage"
 import { RouteByRole } from "@/components/auth/RouteByRole"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { startAuth, useAuthStore } from "@/stores/auth-store"
+
+// Actual pages; any that aren't listed here use the temporary page
+const actualPages: Record<string, ReactElement> = {
+  "/administracion": <Management />,
+}
 
 export default function App() {
   const loading = useAuthStore((state) => state.loading)
@@ -34,21 +41,24 @@ export default function App() {
           <Route index element={<Dashboard />} />
           {navItems
             .filter((item) => item.path !== "/")
-            .map((item) => (
-              <Route
-                key={item.path}
-                path={item.path}
-                element={
-                  item.roles ? (
-                    <RouteByRole roles={item.roles}>
-                      <TemporaryPage item={item} />
-                    </RouteByRole>
-                  ) : (
-                    <TemporaryPage item={item} />
-                  )
-                }
-              />
-            ))}
+            .map((item) => {
+              const page = actualPages[item.path] ?? (
+                <TemporaryPage item={item} />
+              )
+              return (
+                <Route
+                  key={item.path}
+                  path={item.path}
+                  element={
+                    item.roles ? (
+                      <RouteByRole roles={item.roles}>{page}</RouteByRole>
+                    ) : (
+                      page
+                    )
+                  }
+                />
+              )
+            })}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
