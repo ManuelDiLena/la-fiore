@@ -2,7 +2,7 @@ import type { Database } from "@/types/database"
 
 export type PlayerStatus = Database["public"]["Enums"]["player_status"]
 
-export const playerStatus: {
+export const playerStates: {
   value: PlayerStatus
   name: string
   className: string

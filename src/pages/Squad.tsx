@@ -1,10 +1,11 @@
 import { Pencil, UserPlus } from "lucide-react"
 import { useState } from "react"
+import { NicknameModal } from "@/components/squad/NicknameModal"
 import { PlayerModal } from "@/components/squad/PlayerModal"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { playerStatus } from "@/config/states"
+import { playerStates } from "@/config/states"
 import { positions, type Position } from "@/config/positions"
 import { usePlayers } from "@/hooks/usePlayers"
 import type { Player } from "@/lib/players"
@@ -16,12 +17,20 @@ type Filter = Position | "todas"
 type CardProps = {
   player: Player
   itsMe: boolean
+  displayWithoutLinking?: boolean
   onEdit?: () => void
+  editLabel?: string
 }
 
-function PlayerCard({ player, itsMe, onEdit }: CardProps) {
+function PlayerCard({
+  player,
+  itsMe,
+  displayWithoutLinking,
+  onEdit,
+  editLabel,
+}: CardProps) {
   const position = positions.find((p) => p.value === player.position)
-  const status = playerStatus.find((s) => s.value === player.status)
+  const status = playerStates.find((s) => s.value === player.status)
   const showStatus = player.active && player.status !== "disponible"
 
   return (
@@ -45,6 +54,9 @@ function PlayerCard({ player, itsMe, onEdit }: CardProps) {
             )}
             {itsMe && <Badge variant="outline">Tú</Badge>}
             {!player.active && <Badge variant="outline">Fuera del equipo</Badge>}
+            {displayWithoutLinking && player.active && player.member_id === null && (
+              <Badge variant="outline">Sin vincular</Badge>
+            )}
           </div>
           {showStatus && player.reason_status && (
             <p className="mt-2 text-xs text-muted-foreground">
@@ -56,7 +68,7 @@ function PlayerCard({ player, itsMe, onEdit }: CardProps) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Editar a ${player.fullname}`}
+            aria-label={editLabel}
             onClick={onEdit}
           >
             <Pencil aria-hidden="true" />
@@ -73,8 +85,10 @@ export function Squad() {
   const role = useAuthStore((state) => state.member?.role)
   const [filter, setFilter] = useState<Filter>("todas")
   const [editing, setEditing] = useState<Player | null | undefined>(undefined)
+  const [editingNickname, setEditingNickname] = useState<Player | undefined>(undefined)
 
-  const isStaff = role === "admin" || role === "capitan"
+  const isAdmin = role === "admin"
+  const isStaff = isAdmin || role === "capitan"
   const activePlayers = players.filter((p) => p.active)
   const departurePlayers = players.filter((p) => !p.active)
   const notAvailablePlayers = activePlayers.filter((p) => p.status !== "disponible").length
@@ -86,6 +100,23 @@ export function Squad() {
   ]
 
   const itsMine = (player: Player) => player.member_id !== null && player.member_id === myId
+
+  // Staff: Edit any profile. Player: Only your own nickname
+  const editAction = (player: Player) => {
+    if (isStaff) {
+      return {
+        onEdit: () => setEditing(player),
+        editLabel: `Editar a ${player.fullname}`,
+      }
+    }
+    if (itsMine(player)) {
+      return {
+        onEdit: () => setEditingNickname(player),
+        editLabel: "Editar mi apodo",
+      }
+    }
+    return {}
+  }
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
@@ -156,7 +187,8 @@ export function Squad() {
                       <PlayerCard
                         player={player}
                         itsMe={itsMine(player)}
-                        onEdit={isStaff ? () => setEditing(player) : undefined}
+                        displayWithoutLinking={isAdmin}
+                        {...editAction(player)}
                       />
                     </li>
                   ))}
@@ -174,7 +206,7 @@ export function Squad() {
                     <PlayerCard
                       player={player}
                       itsMe={itsMine(player)}
-                      onEdit={isStaff ? () => setEditing(player) : undefined}
+                      {...editAction(player)}
                     />
                   </li>
                 ))}
@@ -187,9 +219,21 @@ export function Squad() {
       {editing !== undefined && (
         <PlayerModal
           player={editing}
+          players={players}
           onClose={() => setEditing(undefined)}
           onSave={() => {
             setEditing(undefined)
+            void reload()
+          }}
+        />
+      )}
+
+      {editingNickname && (
+        <NicknameModal
+          player={editingNickname}
+          onClose={() => setEditingNickname(undefined)}
+          onSave={() => {
+            setEditingNickname(undefined)
             void reload()
           }}
         />

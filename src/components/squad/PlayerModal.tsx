@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,25 +28,61 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { playerStatus, type PlayerStatus } from "@/config/states"
+import { playerStates, type PlayerStatus } from "@/config/states"
 import { positions, type Position } from "@/config/positions"
-import { createPlayer, updatePlayer, type Player } from "@/lib/players"
+import {
+  createPlayer,
+  updatePlayer,
+  type PlayerData,
+  type Player,
+} from "@/lib/players"
+import { getMembers, type AdminMember } from "@/lib/members"
+import { useAuthStore } from "@/stores/auth-store"
+
+const NO_ACCESS = "sin-acceso"
 
 type FormProps = {
   player: Player | null
+  players: Player[]
   onClose: () => void
   onSave: () => void
 }
 
-function Form({ player, onClose, onSave }: FormProps) {
+function Form({ player, players, onClose, onSave }: FormProps) {
+  const isAdmin = useAuthStore((state) => state.member?.role === "admin")
+
   const [fullname, setFullname] = useState(player?.fullname ?? "")
   const [nickname, setNickname] = useState(player?.nickname ?? "")
   const [jerseyNumber, setJerseyNumber] = useState(player?.jersey_number?.toString() ?? "")
   const [position, setPosition] = useState<Position>(player?.position ?? "mediocampista")
   const [status, setStatus] = useState<PlayerStatus>(player?.status ?? "disponible")
   const [reason, setReason] = useState(player?.reason_status ?? "")
+  const [memberId, setMemberId] = useState(player?.member_id ?? NO_ACCESS)
+  const [members, setMembers] = useState<AdminMember[] | null>(null)
+  const [accessError, setAccessError] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+
+  // Only the admin can view access logs
+  useEffect(() => {
+    if (!isAdmin) return
+    let canceled = false
+    void getMembers().then(({ data, error }) => {
+      if (canceled) return
+      if (error) setAccessError(true)
+      else setMembers(data)
+    })
+    return () => {
+      canceled = true
+    }
+  }, [isAdmin])
+
+  const inUse = new Set(
+    players
+      .filter((p) => p.id !== player?.id && p.member_id !== null)
+      .map((p) => p.member_id),
+  )
+  const freeAccess = (members ?? []).filter((m) => !inUse.has(m.id))
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -66,7 +102,7 @@ function Form({ player, onClose, onSave }: FormProps) {
       setError("El dorsal debe ser un número entre 1 y 99.")
       return
     }
-    const data = {
+    const datos: PlayerData = {
       fullname: cleanFullname,
       nickname: nickname.trim() || null,
       jersey_number: dorsal,
@@ -74,10 +110,12 @@ function Form({ player, onClose, onSave }: FormProps) {
       status,
       reason_status: cleanReason,
     }
+    // the captain does not submit this field: the database only allows it to be submitted by the admin
+    if (isAdmin) datos.member_id = memberId === NO_ACCESS ? null : memberId
     setLoading(true)
     const message = player
-      ? await updatePlayer(player.id, data)
-      : await createPlayer(data)
+      ? await updatePlayer(player.id, datos)
+      : await createPlayer(datos)
     setLoading(false)
     if (message) setError(message)
     else onSave()
@@ -99,7 +137,7 @@ function Form({ player, onClose, onSave }: FormProps) {
         <DialogDescription>
           {player
             ? "Cambia los datos, el estado o la pertenencia al equipo."
-            : "Crea la ficha del jugador. Podrás vincularla a su acceso más adelante."}
+            : "Crea la ficha del jugador."}
         </DialogDescription>
       </DialogHeader>
 
@@ -163,9 +201,9 @@ function Form({ player, onClose, onSave }: FormProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {playerStatus.map((e) => (
-              <SelectItem key={e.value} value={e.value}>
-                {e.name}
+            {playerStates.map((s) => (
+              <SelectItem key={s.value} value={s.value}>
+                {s.name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -187,6 +225,40 @@ function Form({ player, onClose, onSave }: FormProps) {
           <p className="text-xs text-muted-foreground">
             Lo verá todo el equipo. {reason.length}/140
           </p>
+        </div>
+      )}
+
+      {isAdmin && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="player-acceso">Acceso vinculado</Label>
+          <Select
+            value={memberId}
+            onValueChange={setMemberId}
+            disabled={members === null}
+          >
+            <SelectTrigger id="player-acceso" className="w-full">
+              <SelectValue placeholder="Cargando..." />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_ACCESS}>Sin vincular</SelectItem>
+              {freeAccess.map((m) => (
+                <SelectItem key={m.id} value={m.id}>
+                  {m.email}
+                  {!m.active && " (desactivado)"}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {accessError ? (
+            <p role="alert" className="text-xs text-destructive">
+              No se pudieron cargar los accesos. Cierra y vuelve a abrir.
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Une la ficha con el correo con el que el jugador entra a la app.
+              Así podrá editar su apodo y, más adelante, confirmar su asistencia.
+            </p>
+          )}
         </div>
       )}
 
@@ -249,10 +321,7 @@ function Form({ player, onClose, onSave }: FormProps) {
   )
 }
 
-type PlayerModalProps = FormProps
-
-// It is loaded only when it is open, so the form starts fresh each time
-export function PlayerModal(props: PlayerModalProps) {
+export function PlayerModal(props: FormProps) {
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-md">
