@@ -20,7 +20,7 @@ create table public.players (
   member_id uuid unique references public.members (id) on delete set null,
   fullname text not null check (char_length(btrim(fullname)) between 1 and 80),
   nickname text check (char_length(nickname) <= 30),
-  jerseyNumber smallint check (jerseyNumber between 1 and 99),
+  jersey_number smallint check (jersey_number between 1 and 99),
   position public.player_position not null,
   active boolean not null default true,
   created_at timestamptz not null default now(),
@@ -28,7 +28,7 @@ create table public.players (
 );
 
 -- Jersey numbers are not repeated amongst active players
-create unique index players_jersey_number_active_idx on public.players (jerseyNumber) where active;
+create unique index players_jersey_number_active_idx on public.players (jersey_number) where active;
 
 -- Auxiliary functions (not documented in the API)
 create function private.my_role()

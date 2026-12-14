@@ -51,7 +51,7 @@ export type Database = {
           created_at: string
           fullname: string
           id: string
-          jerseynumber: number | null
+          jersey_number: number | null
           member_id: string | null
           nickname: string | null
           position: Database["public"]["Enums"]["player_position"]
@@ -65,7 +65,7 @@ export type Database = {
           created_at?: string
           fullname: string
           id?: string
-          jerseynumber?: number | null
+          jersey_number?: number | null
           member_id?: string | null
           nickname?: string | null
           position: Database["public"]["Enums"]["player_position"]
@@ -78,7 +78,7 @@ export type Database = {
           created_at?: string
           fullname?: string
           id?: string
-          jerseynumber?: number | null
+          jersey_number?: number | null
           member_id?: string | null
           nickname?: string | null
           position?: Database["public"]["Enums"]["player_position"]
