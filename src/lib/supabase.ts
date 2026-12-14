@@ -8,4 +8,6 @@ if (!supabaseUrl || !supabaseKey) {
   throw new Error("Faltan las variables de Supabase en .env.local")
 }
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseKey)
+export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
+  auth: { flowType: "pkce" },
+})

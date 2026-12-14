@@ -1,5 +1,6 @@
 import { NavLink } from "react-router"
 import { FioreShield } from "@/components/FioreShield"
+import { UserPanel } from "@/components/layout/UserPanel"
 import { navItems } from "@/config/navigation"
 import { cn } from "@/lib/utils"
 
@@ -42,6 +43,8 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           ))}
         </ul>
       </nav>
+
+      <UserPanel onNavigate={onNavigate} />
     </div>
   )
 }
