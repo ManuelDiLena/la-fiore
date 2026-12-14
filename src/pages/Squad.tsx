@@ -1,0 +1,141 @@
+import { useState } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { positions, type Position } from "@/config/positions"
+import { usePlayers } from "@/hooks/usePlayers"
+import type { Player } from "@/lib/players"
+import { cn } from "@/lib/utils"
+import { useAuthStore } from "@/stores/auth-store"
+
+type Filter = Position | "todas"
+
+function PlayerCard({ player, itsMe }: { player: Player; itsMe: boolean }) {
+  const position = positions.find((p) => p.value === player.position)
+
+  return (
+    <Card className={cn(!player.active && "opacity-60")}>
+      <CardContent className="flex items-center gap-4">
+        <span
+          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-primary-foreground tabular-nums"
+          aria-label={player.jerseynumber ? `Dorsal ${player.jerseynumber}` : "Sin dorsal"}
+        >
+          {player.jerseynumber ?? "–"}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">{player.fullname}</p>
+          {player.nickname && (
+            <p className="truncate text-sm text-lavanda">“{player.nickname}”</p>
+          )}
+          <div className="mt-1 flex flex-wrap gap-2">
+            <Badge variant="secondary">{position?.name}</Badge>
+            {itsMe && <Badge variant="outline">Tú</Badge>}
+            {!player.active && <Badge variant="outline">Baja</Badge>}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+export function Squad() {
+  const { players, loading, error, reload } = usePlayers()
+  const myId = useAuthStore((state) => state.member?.id)
+  const role = useAuthStore((state) => state.member?.role)
+  const [filter, setFilter] = useState<Filter>("todas")
+
+  const isStaff = role === "admin" || role === "capitan"
+  const activePlayers = players.filter((p) => p.active)
+  const playerDepartures = players.filter((p) => !p.active)
+  const visiblePlayers = activePlayers.filter((p) => filter === "todas" || p.position === filter)
+
+  const filters: { value: Filter; name: string }[] = [
+    { value: "todas", name: "Todos" },
+    ...positions.map((p) => ({ value: p.value, name: p.plural })),
+  ]
+
+  return (
+    <div className="flex flex-col gap-4 md:gap-6">
+      <div>
+        <h1 className="text-2xl font-bold md:text-3xl">Plantilla</h1>
+        <p className="text-muted-foreground">
+          Jugadores, dorsales y posiciones
+          {!loading && !error && ` · ${activePlayers.length} en activo`}
+        </p>
+      </div>
+
+      {loading && (
+        <p role="status" className="text-muted-foreground">
+          Cargando...
+        </p>
+      )}
+
+      {error && (
+        <div role="alert" className="flex flex-col items-start gap-3">
+          <p className="text-sm text-destructive">{error}</p>
+          <Button variant="outline" onClick={() => void reload()}>
+            Reintentar
+          </Button>
+        </div>
+      )}
+
+      {!loading && !error && (
+        <>
+          {activePlayers.length === 0 ? (
+            <Card>
+              <CardContent className="py-12 text-center text-muted-foreground">
+                {isStaff
+                  ? "Todavía no hay jugadores en la plantilla."
+                  : "El equipo aún no ha cargado la plantilla."}
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por posición">
+                {filters.map((f) => (
+                  <Button
+                    key={f.value}
+                    size="sm"
+                    variant={filter === f.value ? "default" : "outline"}
+                    aria-pressed={filter === f.value}
+                    onClick={() => setFilter(f.value)}
+                  >
+                    {f.name}
+                  </Button>
+                ))}
+              </div>
+
+              {visiblePlayers.length === 0 ? (
+                <p className="text-muted-foreground">No hay jugadores en esta posición.</p>
+              ) : (
+                <ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+                  {visiblePlayers.map((player) => (
+                    <li key={player.id}>
+                      <PlayerCard
+                        player={player}
+                        itsMe={player.member_id !== null && player.member_id === myId}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+
+          {isStaff && playerDepartures.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-lg font-semibold">Bajas ({playerDepartures.length})</h2>
+              <ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+                {playerDepartures.map((player) => (
+                  <li key={player.id}>
+                    <PlayerCard player={player} itsMe={false} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
