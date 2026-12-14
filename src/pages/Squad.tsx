@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { playerStatus } from "@/config/states"
 import { positions, type Position } from "@/config/positions"
 import { usePlayers } from "@/hooks/usePlayers"
 import type { Player } from "@/lib/players"
@@ -12,6 +13,8 @@ type Filter = Position | "todas"
 
 function PlayerCard({ player, itsMe }: { player: Player; itsMe: boolean }) {
   const position = positions.find((p) => p.value === player.position)
+  const status = playerStatus.find((s) => s.value === player.status)
+  const showStatus = player.active && player.status !== "disponible"
 
   return (
     <Card className={cn(!player.active && "opacity-60")}>
@@ -29,9 +32,17 @@ function PlayerCard({ player, itsMe }: { player: Player; itsMe: boolean }) {
           )}
           <div className="mt-1 flex flex-wrap gap-2">
             <Badge variant="secondary">{position?.name}</Badge>
+            {showStatus && (
+              <Badge className={status?.className}>{status?.name}</Badge>
+            )}
             {itsMe && <Badge variant="outline">Tú</Badge>}
-            {!player.active && <Badge variant="outline">Baja</Badge>}
+            {!player.active && <Badge variant="outline">Fuera del equipo</Badge>}
           </div>
+          {showStatus && player.reason_status && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              {player.reason_status}
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>
@@ -46,7 +57,8 @@ export function Squad() {
 
   const isStaff = role === "admin" || role === "capitan"
   const activePlayers = players.filter((p) => p.active)
-  const playerDepartures = players.filter((p) => !p.active)
+  const departurePlayers = players.filter((p) => !p.active)
+  const notAvailablePlayers = activePlayers.filter((p) => p.status !== "disponible").length
   const visiblePlayers = activePlayers.filter((p) => filter === "todas" || p.position === filter)
 
   const filters: { value: Filter; name: string }[] = [
@@ -61,6 +73,7 @@ export function Squad() {
         <p className="text-muted-foreground">
           Jugadores, dorsales y posiciones
           {!loading && !error && ` · ${activePlayers.length} en activo`}
+          {!loading && !error && notAvailablePlayers > 0 && ` · ${notAvailablePlayers} no disponibles`}
         </p>
       </div>
 
@@ -122,13 +135,16 @@ export function Squad() {
             </>
           )}
 
-          {isStaff && playerDepartures.length > 0 && (
+          {departurePlayers.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="text-lg font-semibold">Bajas ({playerDepartures.length})</h2>
+              <h2 className="text-lg font-semibold">Fuera del equipo ({departurePlayers.length})</h2>
               <ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
-                {playerDepartures.map((player) => (
+                {departurePlayers.map((player) => (
                   <li key={player.id}>
-                    <PlayerCard player={player} itsMe={false} />
+                    <PlayerCard
+                      player={player}
+                      itsMe={player.member_id !== null && player.member_id === myId}
+                    />
                   </li>
                 ))}
               </ul>

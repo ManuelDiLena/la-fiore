@@ -55,6 +55,8 @@ export type Database = {
           member_id: string | null
           nickname: string | null
           position: Database["public"]["Enums"]["player_position"]
+          reason_status: string | null
+          status: Database["public"]["Enums"]["player_status"]
           updated_at: string
         }
         ComputedFields: never
@@ -67,6 +69,8 @@ export type Database = {
           member_id?: string | null
           nickname?: string | null
           position: Database["public"]["Enums"]["player_position"]
+          reason_status?: string | null
+          status?: Database["public"]["Enums"]["player_status"]
           updated_at?: string
         }
         Update: {
@@ -78,6 +82,8 @@ export type Database = {
           member_id?: string | null
           nickname?: string | null
           position?: Database["public"]["Enums"]["player_position"]
+          reason_status?: string | null
+          status?: Database["public"]["Enums"]["player_status"]
           updated_at?: string
         }
         Relationships: [
@@ -100,6 +106,7 @@ export type Database = {
     Enums: {
       app_role: "admin" | "capitan" | "jugador"
       player_position: "arquero" | "defensa" | "mediocampista" | "delantero"
+      player_status: "disponible" | "lesionado" | "ausente" | "otro"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -229,6 +236,7 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "capitan", "jugador"],
       player_position: ["arquero", "defensa", "mediocampista", "delantero"],
+      player_status: ["disponible", "lesionado", "ausente", "otro"],
     },
   },
 } as const
