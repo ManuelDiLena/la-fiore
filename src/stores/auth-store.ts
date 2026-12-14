@@ -5,6 +5,7 @@ import type { Database } from "@/types/database"
 
 type MemberRow = Database["public"]["Tables"]["members"]["Row"]
 export type Member = Pick<MemberRow, "id" | "email" | "role" | "active">
+export type Role = Member["role"]
 
 type AuthState = {
   loading: boolean
