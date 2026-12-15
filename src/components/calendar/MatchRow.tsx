@@ -1,3 +1,4 @@
+import { Link } from "react-router"
 import { Pencil } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -92,6 +93,17 @@ export function MatchRow({
         )}
         {pendingMatch && <Badge variant="outline">Sin resultado</Badge>}
         {match.status === "aplazado" && <Badge variant="outline">Aplazado</Badge>}
+
+        {playedMatch && isOurs && (
+          <Button size="sm" variant="ghost" asChild>
+            <Link
+              to={`/partidos/${match.id}`}
+              aria-label={`Ver el detalle de ${home} vs ${away}`}
+            >
+              Detalle
+            </Link>
+          </Button>
+        )}
 
         {onResult && (
           <Button
