@@ -47,7 +47,7 @@ export function Login() {
             </p>
           </div>
           <Button
-            className="w-full"
+            className="w-full cursor-pointer"
             size="lg"
             onClick={handleLogin}
             disabled={redirecting}

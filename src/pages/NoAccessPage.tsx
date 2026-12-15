@@ -29,13 +29,13 @@ export function NoAccessPage() {
           <h1 className="text-xl font-bold">{title}</h1>
           <p className="text-sm text-muted-foreground">{text}</p>
           {error && (
-            <Button className="w-full" onClick={() => window.location.reload()}>
+            <Button className="w-full cursor-pointer" onClick={() => window.location.reload()}>
               Reintentar
             </Button>
           )}
           <Button
             variant="outline"
-            className="w-full"
+            className="w-full cursor-pointer"
             onClick={() => void logOut()}
           >
             <LogOut aria-hidden="true" />

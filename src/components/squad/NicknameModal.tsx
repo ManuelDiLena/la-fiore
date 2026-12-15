@@ -63,10 +63,10 @@ function NicknameForm({ player, onClose, onSave }: Props) {
       )}
 
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button className="cursor-pointer" type="button" variant="outline" onClick={onClose}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={loading}>
+        <Button className="cursor-pointer" type="submit" disabled={loading}>
           {loading ? "Guardando..." : "Guardar"}
         </Button>
       </DialogFooter>

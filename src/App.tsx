@@ -7,6 +7,7 @@ import { Management } from "@/pages/Management"
 import { Dashboard } from "@/pages/Dashboard"
 import { Login } from "@/pages/Login"
 import { Squad } from "@/pages/Squad"
+import { PlayerProfile } from "@/pages/PlayerProfile"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { TemporaryPage } from "@/pages/TemporaryPage"
 import { RouteByRole } from "@/components/auth/RouteByRole"
@@ -61,6 +62,7 @@ export default function App() {
                 />
               )
             })}
+          <Route path="/plantilla/:id" element={<PlayerProfile />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

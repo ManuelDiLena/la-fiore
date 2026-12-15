@@ -48,7 +48,7 @@ export function UserPanel({ onNavigate }: { onNavigate?: () => void }) {
           </p>
         )}
       </div>
-      <Button variant="outline" size="sm" onClick={() => void logOut()}>
+      <Button className="cursor-pointer" variant="outline" size="sm" onClick={() => void logOut()}>
         <LogOut aria-hidden="true" />
         Cerrar sesión
       </Button>

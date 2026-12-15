@@ -97,6 +97,7 @@ function MemberRow({ member, itsMe, taken, execute }: RowProps) {
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
+              className="cursor-pointer"
               variant="ghost"
               size="icon"
               disabled={blocked}
@@ -227,7 +228,7 @@ export function Management() {
                 </SelectContent>
               </Select>
             </div>
-            <Button type="submit" disabled={taken}>
+            <Button className="cursor-pointer" type="submit" disabled={taken}>
               <UserPlus aria-hidden="true" />
               Añadir
             </Button>

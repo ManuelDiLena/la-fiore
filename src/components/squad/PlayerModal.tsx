@@ -268,7 +268,7 @@ function Form({ player, players, onClose, onSave }: FormProps) {
           {player.active ? (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button type="button" variant="outline" disabled={loading}>
+                <Button className="cursor-pointer" type="button" variant="outline" disabled={loading}>
                   Dar de baja del equipo
                 </Button>
               </AlertDialogTrigger>
@@ -292,6 +292,7 @@ function Form({ player, players, onClose, onSave }: FormProps) {
             </AlertDialog>
           ) : (
             <Button
+              className="cursor-pointer"
               type="button"
               variant="outline"
               disabled={loading}
@@ -310,10 +311,10 @@ function Form({ player, players, onClose, onSave }: FormProps) {
       )}
 
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button className="cursor-pointer" type="button" variant="outline" onClick={onClose}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={loading}>
+        <Button className="cursor-pointer" type="submit" disabled={loading}>
           {loading ? "Guardando..." : "Guardar"}
         </Button>
       </DialogFooter>
