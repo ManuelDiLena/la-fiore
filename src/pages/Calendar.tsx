@@ -1,24 +1,33 @@
+import { Plus } from "lucide-react"
 import { useState } from "react"
+import { MatchModal } from "@/components/calendar/MatchModal"
+import { ResultModal } from "@/components/calendar/ResultModal"
 import { MatchRow } from "@/components/calendar/MatchRow"
 import { Button } from "@/components/ui/button"
 import { useLeague } from "@/hooks/useLeague"
 import { matchDay, formatDateLongMatch } from "@/lib/format"
 import { teamPlay, nextMatch, type Match } from "@/lib/matches"
+import { useAuthStore } from "@/stores/auth-store"
 
-type View = "upcomingMatches" | "matchPlayed"
-type Scope = "fiore" | "league"
+type View = "nextMatches" | "playedMatches"
+type Scope = "fiore" | "liga"
 
 export function Calendar() {
   const { league, loading, error, reload } = useLeague()
-  const [view, setView] = useState<View>("upcomingMatches")
+  const role = useAuthStore((state) => state.member?.role)
+  const [view, setView] = useState<View>("nextMatches")
   const [scope, setScope] = useState<Scope>("fiore")
   const [now] = useState(() => new Date())
+  const [editing, setEditing] = useState<Match | null | undefined>(undefined)
+  const [withResult, setWithResult] = useState<Match | undefined>(undefined)
+
+  const isStaff = role === "admin" || role === "capitan"
 
   const header = (
     <div>
       <h1 className="text-2xl font-bold md:text-3xl">Calendario</h1>
       <p className="text-muted-foreground">
-        {league ? league.season.name : "Partidos próximos y matchPlayed"}
+        {league ? league.season.name : "Partidos próximos y playedMatches"}
       </p>
     </div>
   )
@@ -61,48 +70,62 @@ export function Calendar() {
 
   const own = league.teams.find((t) => t.our_own)
   const teams = new Map(league.teams.map((t) => [t.id, t]))
-  const withinTheScope = league.matches.filter(
-    (m) => scope === "league" || !own || teamPlay(m, own.id),
+  const fromScope = league.matches.filter(
+    (m) => scope === "liga" || !own || teamPlay(m, own.id),
   )
-  const upcomingMatches = withinTheScope.filter((m) => m.status !== "jugado")
-  const matchPlayed = withinTheScope.filter((m) => m.status === "jugado")
-  const matchesDisplayed = view === "upcomingMatches" ? upcomingMatches : matchPlayed
+  const nextMatches = fromScope.filter((m) => m.status !== "jugado")
+  const playedMatches = fromScope.filter((m) => m.status === "jugado")
+  const displayedMatches = view === "nextMatches" ? nextMatches : playedMatches
   const next = own ? nextMatch(league.matches, own.id, now) : undefined
+  const pitches = [
+    ...new Set(league.matches.map((m) => m.pitch).filter((l): l is string => l !== null)),
+  ].sort()
 
   const perRound = new Map<number, Match[]>()
-  for (const match of matchesDisplayed) {
+  for (const match of displayedMatches) {
     perRound.set(match.round, [...(perRound.get(match.round) ?? []), match])
   }
-  const rounds = [...perRound.keys()].sort((a, b) =>
-    view === "upcomingMatches" ? a - b : b - a,
+  const sessions = [...perRound.keys()].sort((a, b) =>
+    view === "nextMatches" ? a - b : b - a,
   )
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      {header}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        {header}
+        {isStaff && (
+          <Button className="cursor-pointer" onClick={() => setEditing(null)}>
+            <Plus aria-hidden="true" />
+            Añadir partido
+          </Button>
+        )}
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2" role="group" aria-label="Tipo de partidos">
           <Button
+            className="cursor-pointer"
             size="sm"
-            variant={view === "upcomingMatches" ? "default" : "outline"}
-            aria-pressed={view === "upcomingMatches"}
-            onClick={() => setView("upcomingMatches")}
+            variant={view === "nextMatches" ? "default" : "outline"}
+            aria-pressed={view === "nextMatches"}
+            onClick={() => setView("nextMatches")}
           >
-            Próximos ({upcomingMatches.length})
+            Próximos ({nextMatches.length})
           </Button>
           <Button
+            className="cursor-pointer"
             size="sm"
-            variant={view === "matchPlayed" ? "default" : "outline"}
-            aria-pressed={view === "matchPlayed"}
-            onClick={() => setView("matchPlayed")}
+            variant={view === "playedMatches" ? "default" : "outline"}
+            aria-pressed={view === "playedMatches"}
+            onClick={() => setView("playedMatches")}
           >
-            Disputados ({matchPlayed.length})
+            Disputados ({playedMatches.length})
           </Button>
         </div>
 
         <div className="flex gap-2" role="group" aria-label="Qué partidos ver">
           <Button
+            className="cursor-pointer"
             size="sm"
             variant={scope === "fiore" ? "secondary" : "outline"}
             aria-pressed={scope === "fiore"}
@@ -111,38 +134,39 @@ export function Calendar() {
             La Fiore
           </Button>
           <Button
+            className="cursor-pointer"
             size="sm"
-            variant={scope === "league" ? "secondary" : "outline"}
-            aria-pressed={scope === "league"}
-            onClick={() => setScope("league")}
+            variant={scope === "liga" ? "secondary" : "outline"}
+            aria-pressed={scope === "liga"}
+            onClick={() => setScope("liga")}
           >
             Toda la liga
           </Button>
         </div>
       </div>
 
-      {rounds.length === 0 ? (
+      {sessions.length === 0 ? (
         <p className="text-muted-foreground">
-          {view === "upcomingMatches"
+          {view === "nextMatches"
             ? "No quedan partidos por jugar."
             : "Todavía no se ha jugado ningún partido."}
         </p>
       ) : (
-        rounds.map((n) => {
-          const matches = perRound.get(n) ?? []
+        sessions.map((nbr) => {
+          const matches = perRound.get(nbr) ?? []
           const first = matches
-            .map((p) => p.date)
+            .map((m) => m.date)
             .filter((f): f is string => f !== null)
             .sort()[0]
 
           return (
             <section
-              key={n}
-              aria-label={`Jornada ${n}`}
+              key={nbr}
+              aria-label={`Jornada ${nbr}`}
               className="rounded-xl border border-border bg-card"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-border px-4 py-3">
-                <h2 className="font-semibold">Jornada {n}</h2>
+                <h2 className="font-semibold">Jornada {nbr}</h2>
                 {first && (
                   <span className="text-sm text-muted-foreground first-letter:uppercase">
                     {formatDateLongMatch(first)}
@@ -159,12 +183,41 @@ export function Calendar() {
                     roundDay={first ? matchDay(first) : null}
                     isNext={match.id === next?.id}
                     now={now}
+                    onEdit={isStaff ? () => setEditing(match) : undefined}
+                    onResult={isStaff ? () => setWithResult(match) : undefined}
                   />
                 ))}
               </ul>
             </section>
           )
         })
+      )}
+
+      {editing !== undefined && (
+        <MatchModal
+          match={editing}
+          seasonId={league.season.id}
+          teams={league.teams}
+          pitches={pitches}
+          startRound={next?.round ?? 1}
+          onClose={() => setEditing(undefined)}
+          onSave={() => {
+            setEditing(undefined)
+            void reload()
+          }}
+        />
+      )}
+
+      {withResult && (
+        <ResultModal
+          match={withResult}
+          teams={teams}
+          onClose={() => setWithResult(undefined)}
+          onSave={() => {
+            setWithResult(undefined)
+            void reload()
+          }}
+        />
       )}
     </div>
   )

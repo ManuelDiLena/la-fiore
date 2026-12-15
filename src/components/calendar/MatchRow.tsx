@@ -1,4 +1,6 @@
+import { Pencil } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   matchDay,
   formatDateShortMatch,
@@ -20,6 +22,8 @@ type MatchRowProps = {
   roundDay: string | null
   isNext: boolean
   now: Date
+  onEdit?: () => void
+  onResult?: () => void
 }
 
 export function MatchRow({
@@ -29,6 +33,8 @@ export function MatchRow({
   roundDay,
   isNext,
   now,
+  onEdit,
+  onResult,
 }: MatchRowProps) {
   const home = teams.get(match.home_id)?.name ?? "Team"
   const away = teams.get(match.away_id)?.name ?? "Team"
@@ -37,8 +43,8 @@ export function MatchRow({
   const isOurs = homeIsOurs || awayIsOurs
 
   const result = ownId ? resultFor(match, ownId) : null
-  const played = match.status === "jugado"
-  const pending =
+  const playedMatch = match.status === "jugado"
+  const pendingMatch =
     match.status === "programado" &&
     match.date !== null &&
     new Date(match.date) < now
@@ -70,22 +76,45 @@ export function MatchRow({
           {home}
         </span>
         <span className="min-w-14 rounded-md bg-muted px-2 py-1 text-center font-bold tabular-nums">
-          {played ? `${match.goals_home} - ${match.goals_away}` : "vs"}
+          {playedMatch ? `${match.goals_home} - ${match.goals_away}` : "vs"}
         </span>
         <span className={cn("text-balance", awayIsOurs && "font-bold")}>
           {away}
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-2 sm:w-28 sm:justify-end">
+      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
         {isNext && <Badge>Próximo</Badge>}
         {result && (
           <Badge className={results[result].className}>
             {results[result].text}
           </Badge>
         )}
-        {pending && <Badge variant="outline">Sin resultado</Badge>}
+        {pendingMatch && <Badge variant="outline">Sin resultado</Badge>}
         {match.status === "aplazado" && <Badge variant="outline">Aplazado</Badge>}
+
+        {onResult && (
+          <Button
+            className="cursor-pointer"
+            size="sm"
+            variant={playedMatch ? "ghost" : "outline"}
+            aria-label={`${playedMatch ? "Corregir" : "Registrar"} el resultado de ${home} vs ${away}`}
+            onClick={onResult}
+          >
+            {playedMatch ? "Corregir" : "Resultado"}
+          </Button>
+        )}
+        {onEdit && (
+          <Button
+            className="cursor-pointer"
+            size="icon"
+            variant="ghost"
+            aria-label={`Editar el partido ${home} vs ${away}`}
+            onClick={onEdit}
+          >
+            <Pencil aria-hidden="true" />
+          </Button>
+        )}
       </div>
     </li>
   )
