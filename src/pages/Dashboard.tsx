@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { CalendarCheck, Target, Trophy, Volleyball } from "lucide-react"
 import { NextMatchCard } from "@/components/dashboard/NextMatchCard"
 import { RecentResults } from "@/components/dashboard/RecentResults"
@@ -5,14 +6,34 @@ import { SectionCard } from "@/components/dashboard/SectionCard"
 import { SquadPreview } from "@/components/dashboard/SquadPreview"
 import { StandingsTable } from "@/components/dashboard/StandingsTable"
 import { StatCard } from "@/components/dashboard/StatCard"
-import { TEAM_NAME, nextMatch, players, results, standings } from "@/data/mock"
+import { TEAM_NAME, players, results, standings } from "@/data/mock"
 import { buildStandings, getSummary } from "@/lib/stats"
+import { useLeague } from "@/hooks/useLeague"
+import { nextMatch } from "@/lib/matches"
+import type { NextMatch } from "@/types"
 
 export function Dashboard() {
   const summary = getSummary(results)
   const table = buildStandings(standings)
   const index = table.findIndex((row) => row.team === TEAM_NAME)
   const lastResults = results.slice(-5).reverse()
+
+  const { league, loading } = useLeague()
+  const [now] = useState(() => new Date())
+  const own = league?.teams.find((t) => t.our_own)
+  const next = league && own ? nextMatch(league.matches, own.id, now) : undefined
+
+  let isNext: NextMatch | null = null
+  if (league && own && next?.date) {
+    const rivalId = next.home_id === own.id ? next.away_id : next.home_id
+    isNext = {
+      rival: league.teams.find((t) => t.id === rivalId)?.name ?? "Rival",
+      date: next.date,
+      venue: next.pitch ? `Campo ${next.pitch}` : "Campo por confirmar",
+      round: next.round,
+      isHome: next.home_id === own.id,
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
@@ -39,7 +60,7 @@ export function Dashboard() {
         <StatCard
           label="Victorias"
           value={summary.won}
-          detail={`${Math.round((summary.won / summary.played) * 100)}% de los partidos`}
+          detail={`${Math.round((summary.won / summary.played) * 100)}% de los matches`}
           icon={Target}
         />
         <StatCard
@@ -50,10 +71,18 @@ export function Dashboard() {
         />
       </div>
 
-      <NextMatchCard match={nextMatch} />
+      {isNext ? (
+        <NextMatchCard match={isNext} />
+      ) : (
+        <section className="rounded-2xl border border-lavanda/30 bg-card p-6 text-center text-muted-foreground">
+          {loading
+            ? "Cargando el próximo partido..."
+            : "No hay próximos partidos programados."}
+        </section>
+      )}
 
       <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
-        <SectionCard title="Últimos resultados" to="/partidos" linkLabel="Ver todos">
+        <SectionCard title="Últimos resultados" to="/matches" linkLabel="Ver todos">
           <RecentResults results={lastResults} />
         </SectionCard>
 

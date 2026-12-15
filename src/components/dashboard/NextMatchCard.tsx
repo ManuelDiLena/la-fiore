@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import { FioreShield } from "@/components/FioreShield"
 import { Badge } from "@/components/ui/badge"
 import { TEAM_NAME } from "@/data/mock"
-import { formatLongDate, formatTime } from "@/lib/format"
+import { formatDateLongMatch, formatTimeMatch } from "@/lib/format"
 import type { NextMatch } from "@/types"
 
 function Team({ name, isOurs }: { name: string; isOurs: boolean }) {
@@ -49,12 +49,12 @@ export function NextMatchCard({ match }: { match: NextMatch }) {
         <li className="flex items-center gap-2">
           <CalendarDays className="size-4" aria-hidden="true" />
           <span className="first-letter:uppercase">
-            {formatLongDate(match.date)}
+            {formatDateLongMatch(match.date)}
           </span>
         </li>
         <li className="flex items-center gap-2">
           <Clock className="size-4" aria-hidden="true" />
-          {formatTime(match.date)} h
+          {formatTimeMatch(match.date)} h
         </li>
         <li className="flex items-center gap-2">
           <MapPin className="size-4 shrink-0" aria-hidden="true" />

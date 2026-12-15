@@ -7,6 +7,7 @@ import { Management } from "@/pages/Management"
 import { Dashboard } from "@/pages/Dashboard"
 import { Login } from "@/pages/Login"
 import { Squad } from "@/pages/Squad"
+import { Calendar } from "@/pages/Calendar"
 import { PlayerProfile } from "@/pages/PlayerProfile"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { TemporaryPage } from "@/pages/TemporaryPage"
@@ -18,6 +19,7 @@ import { startAuth, useAuthStore } from "@/stores/auth-store"
 const actualPages: Record<string, ReactElement> = {
   "/administracion": <Management />,
   "/plantilla": <Squad />,
+  "/calendario": <Calendar />,
 }
 
 export default function App() {
