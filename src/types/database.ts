@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      matches: {
+        Row: {
+          away_id: string
+          created_at: string
+          date: string | null
+          goals_away: number | null
+          goals_home: number | null
+          home_id: string
+          id: string
+          pitch: string | null
+          round: number
+          season_id: string
+          status: Database["public"]["Enums"]["match_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          away_id: string
+          created_at?: string
+          date?: string | null
+          goals_away?: number | null
+          goals_home?: number | null
+          home_id: string
+          id?: string
+          pitch?: string | null
+          round: number
+          season_id: string
+          status?: Database["public"]["Enums"]["match_status"]
+          updated_at?: string
+        }
+        Update: {
+          away_id?: string
+          created_at?: string
+          date?: string | null
+          goals_away?: number | null
+          goals_home?: number | null
+          home_id?: string
+          id?: string
+          pitch?: string | null
+          round?: number
+          season_id?: string
+          status?: Database["public"]["Enums"]["match_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matches_away_fkey"
+            columns: ["season_id", "away_id"]
+            isOneToOne: false
+            referencedRelation: "season_teams"
+            referencedColumns: ["season_id", "team_id"]
+          },
+          {
+            foreignKeyName: "matches_away_fkey"
+            columns: ["season_id", "away_id"]
+            isOneToOne: false
+            referencedRelation: "standings"
+            referencedColumns: ["season_id", "team_id"]
+          },
+          {
+            foreignKeyName: "matches_home_fkey"
+            columns: ["season_id", "home_id"]
+            isOneToOne: false
+            referencedRelation: "season_teams"
+            referencedColumns: ["season_id", "team_id"]
+          },
+          {
+            foreignKeyName: "matches_home_fkey"
+            columns: ["season_id", "home_id"]
+            isOneToOne: false
+            referencedRelation: "standings"
+            referencedColumns: ["season_id", "team_id"]
+          },
+        ]
+      }
       members: {
         Row: {
           active: boolean
@@ -96,15 +171,142 @@ export type Database = {
           },
         ]
       }
+      season_teams: {
+        Row: {
+          season_id: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          season_id: string
+          team_id: string
+        }
+        Update: {
+          season_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_teams_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "season_teams_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seasons: {
+        Row: {
+          created_at: string
+          current: boolean
+          defeat_points: number
+          draw_points: number
+          end_date: string | null
+          id: string
+          name: string
+          start_date: string
+          updated_at: string
+          victory_points: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          current?: boolean
+          defeat_points?: number
+          draw_points?: number
+          end_date?: string | null
+          id?: string
+          name: string
+          start_date: string
+          updated_at?: string
+          victory_points?: number
+        }
+        Update: {
+          created_at?: string
+          current?: boolean
+          defeat_points?: number
+          draw_points?: number
+          end_date?: string | null
+          id?: string
+          name?: string
+          start_date?: string
+          updated_at?: string
+          victory_points?: number
+        }
+        Relationships: []
+      }
+      teams: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          our_own: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          our_own?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          our_own?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      standings: {
+        Row: {
+          d: number | null
+          dg: number | null
+          e: number | null
+          g: number | null
+          gc: number | null
+          gf: number | null
+          pj: number | null
+          pts: number | null
+          season_id: string | null
+          team_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "season_teams_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "season_teams_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       [_ in never]: never
     }
     Enums: {
       app_role: "admin" | "capitan" | "jugador"
+      match_status: "programado" | "jugado" | "aplazado"
       player_position: "arquero" | "defensa" | "mediocampista" | "delantero"
       player_status: "disponible" | "lesionado" | "ausente" | "otro"
     }
@@ -235,6 +437,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "capitan", "jugador"],
+      match_status: ["programado", "jugado", "aplazado"],
       player_position: ["arquero", "defensa", "mediocampista", "delantero"],
       player_status: ["disponible", "lesionado", "ausente", "otro"],
     },
