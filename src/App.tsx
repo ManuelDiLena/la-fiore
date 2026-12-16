@@ -8,6 +8,7 @@ import { Dashboard } from "@/pages/Dashboard"
 import { Login } from "@/pages/Login"
 import { Squad } from "@/pages/Squad"
 import { Calendar } from "@/pages/Calendar"
+import { SquadSelection } from "@/pages/SquadSelection"
 import { PlayerProfile } from "@/pages/PlayerProfile"
 import { MatchDetail } from "@/pages/MatchDetail"
 import { NotFoundPage } from "@/pages/NotFoundPage"
@@ -21,6 +22,7 @@ const actualPages: Record<string, ReactElement> = {
   "/administracion": <Management />,
   "/plantilla": <Squad />,
   "/calendario": <Calendar />,
+  "/convocatorias": <SquadSelection />,
 }
 
 export default function App() {

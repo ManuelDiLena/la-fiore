@@ -48,6 +48,46 @@ export type Database = {
           },
         ]
       }
+      availabilities: {
+        Row: {
+          created_at: string
+          match_id: string
+          player_id: string
+          response: Database["public"]["Enums"]["availability_response"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          match_id: string
+          player_id: string
+          response: Database["public"]["Enums"]["availability_response"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          match_id?: string
+          player_id?: string
+          response?: Database["public"]["Enums"]["availability_response"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availabilities_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "availabilities_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       goals: {
         Row: {
           assistant_id: string | null
@@ -113,6 +153,7 @@ export type Database = {
           pitch: string | null
           round: number
           season_id: string
+          squad_selection_closed_at: string | null
           status: Database["public"]["Enums"]["match_status"]
           updated_at: string
         }
@@ -128,6 +169,7 @@ export type Database = {
           pitch?: string | null
           round: number
           season_id: string
+          squad_selection_closed_at?: string | null
           status?: Database["public"]["Enums"]["match_status"]
           updated_at?: string
         }
@@ -142,6 +184,7 @@ export type Database = {
           pitch?: string | null
           round?: number
           season_id?: string
+          squad_selection_closed_at?: string | null
           status?: Database["public"]["Enums"]["match_status"]
           updated_at?: string
         }
@@ -393,6 +436,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "capitan" | "jugador"
+      availability_response: "si" | "no" | "duda"
       match_status: "programado" | "jugado" | "aplazado"
       player_position: "arquero" | "defensa" | "mediocampista" | "delantero"
       player_status: "disponible" | "lesionado" | "ausente" | "otro"
@@ -524,6 +568,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "capitan", "jugador"],
+      availability_response: ["si", "no", "duda"],
       match_status: ["programado", "jugado", "aplazado"],
       player_position: ["arquero", "defensa", "mediocampista", "delantero"],
       player_status: ["disponible", "lesionado", "ausente", "otro"],
