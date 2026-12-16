@@ -10,6 +10,8 @@ const INITIALS = 3
 
 function List({ matches, teams }: { matches: Match[]; teams: Map<string, Team> }) {
   const memberId = useAuthStore((state) => state.member?.id)
+  const role = useAuthStore((state) => state.member?.role)
+  const isStaff = role === "admin" || role === "capitan"
   const [showAll, setShowAll] = useState(false)
   const { data, loading, error, reload } = useSquadSelectionData(matches.map((p) => p.id))
 
@@ -53,6 +55,7 @@ function List({ matches, teams }: { matches: Match[]; teams: Map<string, Team> }
             availabilities={data.availabilities.filter((d) => d.match_id === match.id)}
             closed={data.closed.includes(match.id)}
             myPlayer={myPlayer}
+            isStaff={isStaff}
             featured={indice === 0}
             onChange={reload}
           />

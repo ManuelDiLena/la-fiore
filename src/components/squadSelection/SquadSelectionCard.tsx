@@ -1,8 +1,17 @@
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { responses } from "@/config/responses"
 import {
+  changeSquadSelection,
+  removeAvailability,
   setAvailability,
   type Availability,
   type SquadSelectionPlayer,
@@ -18,6 +27,8 @@ const playerStates: Record<string, string> = {
   other: "No disponible",
 }
 
+const NO_RESPONSE = "sin"
+
 type Props = {
   match: Match
   title: string
@@ -25,6 +36,7 @@ type Props = {
   availabilities: Availability[]
   closed: boolean
   myPlayer: SquadSelectionPlayer | undefined
+  isStaff: boolean
   featured: boolean
   onChange: () => void
 }
@@ -36,6 +48,7 @@ export function SquadSelectionCard({
   availabilities,
   closed,
   myPlayer,
+  isStaff,
   featured,
   onChange,
 }: Props) {
@@ -43,18 +56,35 @@ export function SquadSelectionCard({
   const [error, setError] = useState<string | null>(null)
 
   const perPlayer = new Map(availabilities.map((a) => [a.player_id, a.response]))
-  const count = (value: Response) => players.filter((p) => perPlayer.get(p.id) === value).length
+  const count = (value: Response) =>
+    players.filter((p) => perPlayer.get(p.id) === value).length
   const withoutResponse = players.filter((p) => !perPlayer.has(p.id)).length
+  const everyoneHasResponse = players.length > 0 && withoutResponse === 0
   const myResponse = myPlayer ? perPlayer.get(myPlayer.id) : undefined
 
-  async function respond(response: Response) {
-    if (!myPlayer) return
+  // Perform an action, display any errors and always reload: the status may have changed
+  async function execute(action: () => Promise<string | null>) {
     setError(null)
     setTaken(true)
-    const message = await setAvailability(match.id, myPlayer.id, response)
+    const message = await action()
     setTaken(false)
     if (message) setError(message)
     onChange()
+  }
+
+  function reply(response: Response) {
+    if (!myPlayer) return
+    void execute(() => setAvailability(match.id, myPlayer.id, response))
+  }
+
+  function replyFor(player: SquadSelectionPlayer, value: string) {
+    if (value === NO_RESPONSE) {
+      if (perPlayer.has(player.id)) {
+        void execute(() => removeAvailability(match.id, player.id))
+      }
+      return
+    }
+    void execute(() => setAvailability(match.id, player.id, value as Response))
   }
 
   return (
@@ -75,9 +105,12 @@ export function SquadSelectionCard({
             {match.pitch && ` · Campo ${match.pitch}`}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {featured && <Badge>Próximo</Badge>}
-          <Badge variant="outline">{closed ? "Convocatoria cerrada" : "Convocatoria abierta"}</Badge>
+          <Badge variant="outline">
+            {closed ? "Convocatoria cerrada" : "Convocatoria abierta"}
+          </Badge>
+          {everyoneHasResponse && <Badge variant="outline">Todos han respondido</Badge>}
         </div>
       </div>
 
@@ -88,28 +121,30 @@ export function SquadSelectionCard({
             <div className="flex flex-wrap gap-2" role="group" aria-label="Tu respuesta">
               {responses.map((r) => (
                 <Button
+                  className="cursor-pointer"
                   key={r.value}
                   size="sm"
-                  className="cursor-pointer"
                   variant={myResponse === r.value ? "default" : "outline"}
                   aria-pressed={myResponse === r.value}
-                  disabled={taken || closed}
-                  onClick={() => void respond(r.value)}
+                  disabled={taken || (closed && !isStaff)}
+                  onClick={() => reply(r.value)}
                 >
                   {r.button}
                 </Button>
               ))}
             </div>
-            {closed && (
+            {closed && !isStaff && (
               <p className="text-sm text-muted-foreground">
                 La convocatoria está cerrada. Si necesitas cambiar tu respuesta, habla con el capitán.
               </p>
             )}
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Tu cuenta no tiene una ficha de player vinculada, así que no puedes marcar tu disponibilidad.
-          </p>
+          !isStaff && (
+            <p className="text-sm text-muted-foreground">
+              Tu cuenta no tiene una ficha de jugador vinculada, así que no puedes marcar tu disponibilidad.
+            </p>
+          )
         )}
         {error && (
           <p role="alert" className="text-sm text-destructive">
@@ -120,17 +155,37 @@ export function SquadSelectionCard({
 
       <p className="text-sm text-muted-foreground">
         {count("si")} van · {count("duda")} con duda · {count("no")} no van · {withoutResponse}{" "}
-        sin respuesta
+        sin responder
       </p>
+
+      {isStaff && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            className="cursor-pointer"
+            size="sm"
+            variant={closed ? "outline" : "default"}
+            disabled={taken}
+            onClick={() => void execute(() => changeSquadSelection(match.id, !closed))}
+          >
+            {closed ? "Reabrir convocatoria" : "Cerrar convocatoria"}
+          </Button>
+          {everyoneHasResponse && !closed && (
+            <span className="text-sm text-muted-foreground">
+              Todos han respondido: ya puedes cerrarla.
+            </span>
+          )}
+        </div>
+      )}
 
       <details className="group">
         <summary className="cursor-pointer text-sm font-medium text-primary">
-          Ver quién ha respondido
+          {isStaff ? "Ver y editar las respuestas" : "Ver quién ha respondido"}
         </summary>
         <ul className="mt-2 divide-y divide-border rounded-lg border border-border">
           {players.map((player) => {
-            const response = responses.find((r) => r.value === perPlayer.get(player.id))
-            const aviso = playerStates[player.status]
+            const value = perPlayer.get(player.id)
+            const response = responses.find((r) => r.value === value)
+            const warning = playerStates[player.status]
             return (
               <li
                 key={player.id}
@@ -139,16 +194,38 @@ export function SquadSelectionCard({
                 <span className="flex flex-wrap items-center gap-2">
                   {player.jersey_number ? `${player.jersey_number} · ` : ""}
                   {player.fullname}
-                  {aviso && (
+                  {warning && (
                     <Badge variant="outline" title={player.reason_status ?? undefined}>
-                      {aviso}
+                      {warning}
                     </Badge>
                   )}
                 </span>
-                {response ? (
+                {isStaff ? (
+                  <Select
+                    value={value ?? NO_RESPONSE}
+                    onValueChange={(n) => replyFor(player, n)}
+                    disabled={taken}
+                  >
+                    <SelectTrigger
+                      size="sm"
+                      className="w-36"
+                      aria-label={`Respuesta de ${player.fullname}`}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NO_RESPONSE}>Sin responder</SelectItem>
+                      {responses.map((r) => (
+                        <SelectItem key={r.value} value={r.value}>
+                          {r.button}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : response ? (
                   <Badge className={response.className}>{response.label}</Badge>
                 ) : (
-                  <span className="text-muted-foreground">Sin respuesta</span>
+                  <span className="text-muted-foreground">Sin responder</span>
                 )}
               </li>
             )
