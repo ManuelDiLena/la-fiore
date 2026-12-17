@@ -11,6 +11,7 @@ import {
 import { responses } from "@/config/responses"
 import {
   changeSquadSelection,
+  openSquadSelection,
   removeAvailability,
   setAvailability,
   type Availability,
@@ -35,6 +36,7 @@ type Props = {
   players: SquadSelectionPlayer[]
   availabilities: Availability[]
   closed: boolean
+  open: boolean
   myPlayer: SquadSelectionPlayer | undefined
   isStaff: boolean
   featured: boolean
@@ -47,6 +49,7 @@ export function SquadSelectionCard({
   players,
   availabilities,
   closed,
+  open,
   myPlayer,
   isStaff,
   featured,
@@ -108,7 +111,11 @@ export function SquadSelectionCard({
         <div className="flex flex-wrap gap-2">
           {featured && <Badge>Próximo</Badge>}
           <Badge variant="outline">
-            {closed ? "Convocatoria cerrada" : "Convocatoria abierta"}
+            {!open
+              ? "Convocatoria sin abrir"
+              : closed
+                ? "Convocatoria cerrada"
+                : "Convocatoria abierta"}
           </Badge>
           {everyoneHasResponse && <Badge variant="outline">Todos han respondido</Badge>}
         </div>
@@ -126,14 +133,19 @@ export function SquadSelectionCard({
                   size="sm"
                   variant={myResponse === r.value ? "default" : "outline"}
                   aria-pressed={myResponse === r.value}
-                  disabled={taken || (closed && !isStaff)}
+                  disabled={taken || (!isStaff && (!open || closed))}
                   onClick={() => reply(r.value)}
                 >
                   {r.button}
                 </Button>
               ))}
             </div>
-            {closed && !isStaff && (
+            {!isStaff && !open && (
+              <p className="text-sm text-muted-foreground">
+                La convocatoria todavía no está abierta. El capitán la abrirá próximamente.
+              </p>
+            )}
+            {!isStaff && open && closed && (
               <p className="text-sm text-muted-foreground">
                 La convocatoria está cerrada. Si necesitas cambiar tu respuesta, habla con el capitán.
               </p>
@@ -158,23 +170,30 @@ export function SquadSelectionCard({
         sin responder
       </p>
 
-      {isStaff && (
-        <div className="flex flex-wrap items-center gap-3">
+      {open ? (
+        <Button
+          size="sm"
+          className="cursor-pointer"
+          variant={closed ? "outline" : "default"}
+          disabled={taken}
+          onClick={() => void execute(() => changeSquadSelection(match.id, !closed))}
+        >
+          {closed ? "Reabrir convocatoria" : "Cerrar convocatoria"}
+        </Button>
+      ) : (
+        <>
           <Button
-            className="cursor-pointer"
             size="sm"
-            variant={closed ? "outline" : "default"}
+            className="cursor-pointer"
             disabled={taken}
-            onClick={() => void execute(() => changeSquadSelection(match.id, !closed))}
+            onClick={() => void execute(() => openSquadSelection(match.id))}
           >
-            {closed ? "Reabrir convocatoria" : "Cerrar convocatoria"}
+            Abrir convocatoria
           </Button>
-          {everyoneHasResponse && !closed && (
-            <span className="text-sm text-muted-foreground">
-              Todos han respondido: ya puedes cerrarla.
-            </span>
-          )}
-        </div>
+          <span className="text-sm text-muted-foreground">
+            Al abrirla se cierra la votación del MVP de los partidos anteriores.
+          </span>
+        </>
       )}
 
       <details className="group">

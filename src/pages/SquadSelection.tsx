@@ -54,6 +54,7 @@ function List({ matches, teams }: { matches: Match[]; teams: Map<string, Team> }
             players={data.players}
             availabilities={data.availabilities.filter((d) => d.match_id === match.id)}
             closed={data.closed.includes(match.id)}
+            open={data.open.includes(match.id)}
             myPlayer={myPlayer}
             isStaff={isStaff}
             featured={indice === 0}

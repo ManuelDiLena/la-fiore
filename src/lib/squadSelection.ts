@@ -21,6 +21,7 @@ export type SquadSelectionData = {
   players: SquadSelectionPlayer[]
   availabilities: Availability[]
   closed: string[]
+  open: string[]
 }
 
 type Result = string | null
@@ -36,14 +37,14 @@ export async function getSquadSelectionData(
     .order("fullname")
   if (players.error) return failure
   if (matchIds.length === 0) {
-    return { data: { players: players.data, availabilities: [], closed: [] }, error: null }
+    return { data: { players: players.data, availabilities: [], closed: [], open: [] }, error: null }
   }
   const [availabilities, matches] = await Promise.all([
     supabase
       .from("availabilities")
       .select("match_id, player_id, response")
       .in("match_id", matchIds),
-    supabase.from("matches").select("id, squad_selection_closed_at").in("id", matchIds),
+    supabase.from("matches").select("id, squad_selection_open_at, squad_selection_closed_at").in("id", matchIds),
   ])
   if (availabilities.error || matches.error) return failure
   return {
@@ -51,6 +52,7 @@ export async function getSquadSelectionData(
       players: players.data,
       availabilities: availabilities.data,
       closed: matches.data.filter((m) => m.squad_selection_closed_at !== null).map((m) => m.id),
+      open: matches.data.filter((m) => m.squad_selection_open_at !== null).map((m) => m.id)
     },
     error: null,
   }
@@ -110,5 +112,16 @@ export async function changeSquadSelection(
     .select("id")
   if (error) return "Algo ha fallado. Inténtalo de nuevo."
   if (data.length === 0) return "No se pudo cambiar la convocatoria."
+  return null
+}
+
+export async function openSquadSelection(matchId: string): Promise<Result> {
+  const { data, error } = await supabase
+    .from("matches")
+    .update({ squad_selection_open_at: new Date().toISOString() })
+    .eq("id", matchId)
+    .select("id")
+  if (error) return "Algo ha fallado. Inténtalo de nuevo."
+  if (data.length === 0) return "No se pudo abrir la convocatoria."
   return null
 }

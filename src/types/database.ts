@@ -40,6 +40,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "appearances_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "voting_mvp"
+            referencedColumns: ["match_id"]
+          },
+          {
             foreignKeyName: "appearances_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
@@ -78,6 +85,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "matches"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "availabilities_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "voting_mvp"
+            referencedColumns: ["match_id"]
           },
           {
             foreignKeyName: "availabilities_player_id_fkey"
@@ -133,6 +147,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "goals_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "voting_mvp"
+            referencedColumns: ["match_id"]
+          },
+          {
             foreignKeyName: "goals_player_fkey"
             columns: ["match_id", "player_id"]
             isOneToOne: false
@@ -154,8 +175,10 @@ export type Database = {
           round: number
           season_id: string
           squad_selection_closed_at: string | null
+          squad_selection_open_at: string | null
           status: Database["public"]["Enums"]["match_status"]
           updated_at: string
+          voting_closed_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -170,8 +193,10 @@ export type Database = {
           round: number
           season_id: string
           squad_selection_closed_at?: string | null
+          squad_selection_open_at?: string | null
           status?: Database["public"]["Enums"]["match_status"]
           updated_at?: string
+          voting_closed_at?: string | null
         }
         Update: {
           away_id?: string
@@ -185,8 +210,10 @@ export type Database = {
           round?: number
           season_id?: string
           squad_selection_closed_at?: string | null
+          squad_selection_open_at?: string | null
           status?: Database["public"]["Enums"]["match_status"]
           updated_at?: string
+          voting_closed_at?: string | null
         }
         Relationships: [
           {
@@ -249,6 +276,50 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      mvp_tiebreakers: {
+        Row: {
+          created_at: string
+          match_id: string
+          player_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          match_id: string
+          player_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          match_id?: string
+          player_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mvp_tiebreakers_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: true
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mvp_tiebreakers_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: true
+            referencedRelation: "voting_mvp"
+            referencedColumns: ["match_id"]
+          },
+          {
+            foreignKeyName: "mvp_tiebreakers_player_fkey"
+            columns: ["match_id", "player_id"]
+            isOneToOne: false
+            referencedRelation: "appearances"
+            referencedColumns: ["match_id", "player_id"]
+          },
+        ]
       }
       players: {
         Row: {
@@ -397,6 +468,46 @@ export type Database = {
         }
         Relationships: []
       }
+      votes_mvp: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          match_id: string
+          updated_at: string
+          voter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          match_id: string
+          updated_at?: string
+          voter_id: string
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          match_id?: string
+          updated_at?: string
+          voter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_mvp_candidate_fkey"
+            columns: ["match_id", "candidate_id"]
+            isOneToOne: false
+            referencedRelation: "appearances"
+            referencedColumns: ["match_id", "player_id"]
+          },
+          {
+            foreignKeyName: "votes_mvp_voter_fkey"
+            columns: ["match_id", "voter_id"]
+            isOneToOne: true
+            referencedRelation: "appearances"
+            referencedColumns: ["match_id", "player_id"]
+          },
+        ]
+      }
     }
     Views: {
       players_stats: {
@@ -404,6 +515,7 @@ export type Database = {
           assists: number | null
           goals: number | null
           matches: number | null
+          mvps: number | null
           own_goals: number | null
           player_id: string | null
           season_id: string | null
@@ -450,9 +562,30 @@ export type Database = {
           },
         ]
       }
+      voting_mvp: {
+        Row: {
+          closed_by_hand: boolean | null
+          match_id: string | null
+          open: boolean | null
+          season_id: string | null
+          voters: number | null
+          votes: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      results_mvp: {
+        Args: { p_match?: string }
+        Returns: {
+          is_mvp: boolean
+          match_id: string
+          pending_tie: boolean
+          player_id: string
+          votes: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "capitan" | "jugador"

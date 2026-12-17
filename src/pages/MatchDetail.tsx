@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Link, useParams } from "react-router"
 import { GoalModal } from "@/components/matches/GoalModal"
 import { ParticipantsModal } from "@/components/matches/ParticipantsModal"
+import { MvpSection } from "@/components/matches/MvpSection"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useMatchDetail } from "@/hooks/useMatchDetail"
@@ -211,6 +212,8 @@ export function MatchDetail() {
           </ul>
         )}
       </section>
+
+      <MvpSection matchId={match.id} participants={whoPlayed} isStaff={isStaff} />
 
       {editingPlayers && (
         <ParticipantsModal
