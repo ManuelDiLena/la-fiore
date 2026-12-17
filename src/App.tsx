@@ -10,6 +10,7 @@ import { Squad } from "@/pages/Squad"
 import { Calendar } from "@/pages/Calendar"
 import { SquadSelection } from "@/pages/SquadSelection"
 import { Standings } from "@/pages/Standings"
+import { Stats } from "@/pages/Stats"
 import { PlayerProfile } from "@/pages/PlayerProfile"
 import { MatchDetail } from "@/pages/MatchDetail"
 import { NotFoundPage } from "@/pages/NotFoundPage"
@@ -25,6 +26,7 @@ const actualPages: Record<string, ReactElement> = {
   "/calendario": <Calendar />,
   "/convocatorias": <SquadSelection />,
   "/clasificacion": <Standings />,
+  "/estadisticas": <Stats />,
 }
 
 export default function App() {

@@ -1,3 +1,68 @@
+import { supabase } from "@/lib/supabase"
+
+export type PlayerStats = {
+  player_id: string
+  fullname: string
+  jersey_number: number | null
+  active: boolean
+  matches: number
+  goals: number
+  assists: number
+  own_goals: number
+}
+
+export type Stats = {
+  season: { id: string; name: string }
+  players: PlayerStats[]
+}
+
+export async function getStats(): Promise<{
+  stats: Stats | null
+  error: string | null
+}> {
+  const failure = { stats: null, error: "No se pudieron cargar las estadísticas." }
+
+  const { data: season, error } = await supabase
+    .from("seasons")
+    .select("id, name")
+    .eq("current", true)
+    .maybeSingle()
+  if (error) return failure
+  if (!season) return { stats: null, error: null }
+
+  const [players, view] = await Promise.all([
+    supabase.from("players").select("id, fullname, jersey_number, active").order("fullname"),
+    supabase.from("players_stats").select("*").eq("season_id", season.id),
+  ])
+  if (players.error || view.error) return failure
+
+  const perPlayer = new Map(
+    view.data.flatMap((f) => (f.player_id ? [[f.player_id, f] as const] : [])),
+  )
+
+  const rows: PlayerStats[] = players.data
+    .map((p) => {
+      const f = perPlayer.get(p.id)
+      return {
+        player_id: p.id,
+        fullname: p.fullname,
+        jersey_number: p.jersey_number,
+        active: p.active,
+        matches: f?.matches ?? 0,
+        goals: f?.goals ?? 0,
+        assists: f?.assists ?? 0,
+        own_goals: f?.own_goals ?? 0,
+      }
+    })
+    // Players who are no longer in the squad are only listed if they played this season
+    .filter((p) => p.active || p.matches > 0)
+
+  return { stats: { season: { id: season.id, name: season.name }, players: rows }, error: null }
+}
+
+
+
+
 import type { MatchResult, TeamRecord } from "@/types"
 
 export type Outcome = "G" | "E" | "D"

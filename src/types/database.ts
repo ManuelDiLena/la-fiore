@@ -399,6 +399,26 @@ export type Database = {
       }
     }
     Views: {
+      players_stats: {
+        Row: {
+          assists: number | null
+          goals: number | null
+          matches: number | null
+          own_goals: number | null
+          player_id: string | null
+          season_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "appearances_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       standings: {
         Row: {
           d: number | null

@@ -1,14 +1,9 @@
 import {
   ArrowLeft,
-  CalendarCheck,
-  Handshake,
   Pencil,
-  Star,
-  Target,
 } from "lucide-react"
 import { useState } from "react"
 import { Link, useParams } from "react-router"
-import { StatCard } from "@/components/dashboard/StatCard"
 import { NicknameModal } from "@/components/squad/NicknameModal"
 import { PlayerModal } from "@/components/squad/PlayerModal"
 import { Badge } from "@/components/ui/badge"
@@ -17,6 +12,7 @@ import { playerStates } from "@/config/states"
 import { positions } from "@/config/positions"
 import { usePlayers } from "@/hooks/usePlayers"
 import { useAuthStore } from "@/stores/auth-store"
+import { PlayerStatsCard } from "@/components/stats/PlayerStatsCard"
 
 function BackToSquad() {
   return (
@@ -137,15 +133,7 @@ export function PlayerProfile() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Estadísticas de la temporada</h2>
-        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-          <StatCard label="Partidos" value="–" detail="Sin datos todavía" icon={CalendarCheck} />
-          <StatCard label="Goles" value="–" detail="Sin datos todavía" icon={Target} />
-          <StatCard label="Asistencias" value="–" detail="Sin datos todavía" icon={Handshake} />
-          <StatCard label="MVP" value="–" detail="Sin datos todavía" icon={Star} />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Se rellenarán cuando se registren los partidos del equipo.
-        </p>
+        <PlayerStatsCard playerId={player.id} />
       </section>
 
       {editing === "completo" && (

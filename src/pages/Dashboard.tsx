@@ -82,7 +82,7 @@ export function Dashboard() {
       )}
 
       <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
-        <SectionCard title="Últimos resultados" to="/matches" linkLabel="Ver todos">
+        <SectionCard title="Últimos resultados" to="/partidos" linkLabel="Ver todos">
           <RecentResults results={lastResults} />
         </SectionCard>
 
