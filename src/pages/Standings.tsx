@@ -1,16 +1,24 @@
+import { useState } from "react"
 import { StandingsTable } from "@/components/standings/StandingsTable"
+import { SeasonSelector } from "@/components/seasons/SeasonSelector"
 import { Button } from "@/components/ui/button"
 import { useStandings } from "@/hooks/useStandings"
+import { useSeasons } from "@/hooks/useSeasons"
 
 export function Standings() {
-  const { standings, loading, error, reload } = useStandings()
+  const [selection, setSelection] = useState<string | null>(null)
+  const { seasons } = useSeasons()
+  const { standings, loading, error, reload } = useStandings(selection ?? undefined)
 
   const header = (
-    <div>
-      <h1 className="text-2xl font-bold md:text-3xl">Clasificación</h1>
-      <p className="text-muted-foreground">
-        {standings ? standings.season.name : "Tabla de la liga"}
-      </p>
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-bold md:text-3xl">Clasificación</h1>
+        <p className="text-muted-foreground">
+          {standings ? standings.season.name : "Tabla de la liga"}
+        </p>
+      </div>
+      <SeasonSelector seasons={seasons} selection={selection} onChange={setSelection} />
     </div>
   )
 
@@ -32,7 +40,7 @@ export function Standings() {
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
-        <Button className="cursor-pointer" variant="outline" onClick={reload}>
+        <Button variant="outline" onClick={reload}>
           Reintentar
         </Button>
       </div>

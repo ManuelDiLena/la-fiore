@@ -576,6 +576,18 @@ export type Database = {
       }
     }
     Functions: {
+      create_season: {
+        Args: {
+          p_copy_from?: string
+          p_defeat_points: number
+          p_draw_points: number
+          p_end_date?: string
+          p_name: string
+          p_start_date: string
+          p_victory_points: number
+        }
+        Returns: string
+      }
       results_mvp: {
         Args: { p_match?: string }
         Returns: {
@@ -586,6 +598,7 @@ export type Database = {
           votes: number
         }[]
       }
+      set_current_season: { Args: { p_season: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "capitan" | "jugador"

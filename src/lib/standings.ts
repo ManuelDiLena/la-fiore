@@ -11,16 +11,17 @@ export type Standings = {
   rows: SortRow[]
 }
 
-export async function getStandings(): Promise<{
+export async function getStandings(seasonId?: string): Promise<{
   standings: Standings | null
   error: string | null
 }> {
   const failure = { standings: null, error: "No se pudo cargar la clasificación." }
-  const { data: season, error } = await supabase
+  const query = supabase
     .from("seasons")
     .select("id, name, victory_points, draw_points, defeat_points")
-    .eq("current", true)
-    .maybeSingle()
+  const { data: season, error } = await (
+    seasonId ? query.eq("id", seasonId) : query.eq("current", true)
+  ).maybeSingle()
   if (error) return failure
   if (!season) return { standings: null, error: null }
 

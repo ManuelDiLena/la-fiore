@@ -17,17 +17,16 @@ export type Stats = {
   players: PlayerStats[]
 }
 
-export async function getStats(): Promise<{
+export async function getStats(seasonId?: string): Promise<{
   stats: Stats | null
   error: string | null
 }> {
   const failure = { stats: null, error: "No se pudieron cargar las estadísticas." }
 
-  const { data: season, error } = await supabase
-    .from("seasons")
-    .select("id, name")
-    .eq("current", true)
-    .maybeSingle()
+  const query = supabase.from("seasons").select("id, name, current")
+  const { data: season, error } = await (
+    seasonId ? query.eq("id", seasonId) : query.eq("current", true)
+  ).maybeSingle()
   if (error) return failure
   if (!season) return { stats: null, error: null }
 
@@ -57,7 +56,7 @@ export async function getStats(): Promise<{
       }
     })
     // Players who are no longer in the squad are only listed if they played this season
-    .filter((p) => p.active || p.matches > 0)
+    .filter((p) => (season.current ? p.active || p.matches > 0 : p.matches > 0))
 
   return { stats: { season: { id: season.id, name: season.name }, players: rows }, error: null }
 }

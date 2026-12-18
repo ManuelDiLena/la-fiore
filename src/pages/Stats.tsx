@@ -1,18 +1,26 @@
+import { useState } from "react"
+import { SeasonSelector } from "@/components/seasons/SeasonSelector"
 import { PlayerRankings } from "@/components/stats/PlayerRankings"
 import { StatsTable } from "@/components/stats/StatsTable"
 import { Button } from "@/components/ui/button"
+import { useSeasons } from "@/hooks/useSeasons"
 import { useStats } from "@/hooks/useStats"
 import { ranking } from "@/lib/ranking"
 
 export function Stats() {
-  const { stats, loading, error, reload } = useStats()
+  const [selection, setSelection] = useState<string | null>(null)
+  const { seasons } = useSeasons()
+  const { stats, loading, error, reload } = useStats(selection ?? undefined)
 
   const header = (
-    <div>
-      <h1 className="text-2xl font-bold md:text-3xl">Estadísticas</h1>
-      <p className="text-muted-foreground">
-        {stats ? stats.season.name : "Goleadores, asistentes y más"}
-      </p>
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-bold md:text-3xl">Estadísticas</h1>
+        <p className="text-muted-foreground">
+          {stats ? stats.season.name : "Goleadores, asistentes y más"}
+        </p>
+      </div>
+      <SeasonSelector seasons={seasons} selection={selection} onChange={setSelection} />
     </div>
   )
 
@@ -45,7 +53,7 @@ export function Stats() {
     return (
       <div className="flex flex-col gap-4">
         {header}
-        <p className="text-muted-foreground">Todavía no hay una temporada actual configurada.</p>
+        <p className="text-muted-foreground">Todavía no hay una season actual configurada.</p>
       </div>
     )
   }

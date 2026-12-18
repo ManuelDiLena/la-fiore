@@ -14,6 +14,7 @@ import { SquadSelection } from "@/pages/SquadSelection"
 import { Standings } from "@/pages/Standings"
 import { Stats } from "@/pages/Stats"
 import { Matches } from "@/pages/Matches"
+import { Seasons } from "@/pages/Seasons"
 import { PlayerProfile } from "@/pages/PlayerProfile"
 import { MatchDetail } from "@/pages/MatchDetail"
 import { NotFoundPage } from "@/pages/NotFoundPage"
@@ -75,6 +76,14 @@ export default function App() {
             })}
           <Route path="/plantilla/:id" element={<PlayerProfile />} />
           <Route path="/partidos/:id" element={<MatchDetail />} />
+          <Route
+            path="/administracion/temporadas"
+            element={
+              <RouteByRole roles={["admin"]}>
+                <Seasons />
+              </RouteByRole>
+            }
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

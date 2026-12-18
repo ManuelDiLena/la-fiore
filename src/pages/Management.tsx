@@ -1,3 +1,4 @@
+import { Link } from "react-router"
 import { Trash2, UserPlus } from "lucide-react"
 import { useCallback, useEffect, useState, type FormEvent } from "react"
 import {
@@ -188,6 +189,10 @@ export function Management() {
         <h1 className="text-2xl font-bold md:text-3xl">Administración</h1>
         <p className="text-muted-foreground">Gestión del equipo y permisos</p>
       </div>
+
+      <Button asChild variant="outline" className="self-start cursor-pointer">
+        <Link to="/administracion/temporadas">Gestionar temporadas</Link>
+      </Button>
 
       <Card>
         <CardHeader>
