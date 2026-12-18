@@ -27,10 +27,11 @@ export function PlayerStatsCard({ playerId }: { playerId: string }) {
       ) : player.matches === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">Todavía no ha jugado ningún partido.</p>
       ) : (
-        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-6">
           <Data label="Partidos" value={player.matches} />
           <Data label="Goles" value={player.goals} />
           <Data label="Asistencias" value={player.assists} />
+          <Data label="MVP" value={player.mvps} />
           <Data label="Goles por partido" value={(player.goals / player.matches).toFixed(2)} />
           <Data label="Propias puertas" value={player.own_goals} />
         </dl>

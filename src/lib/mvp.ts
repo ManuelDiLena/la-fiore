@@ -85,7 +85,7 @@ function errorMessageMvp(error: { code?: string; message: string }): string {
   if (m.includes("votes_mvp_candidate_fkey") || m.includes("mvp_tiebreakers_player_fkey"))
     return "Solo se puede elegir a quienes jugaron el partido."
   if (m.includes("votes_mvp_voter_fkey"))
-    return "Solo votan los jugadores que han jugado el partido."
+    return "Solo votan los players que han jugado el partido."
   if (error.code === "42501" || m.includes("row-level security"))
     return "La votación está open o no puedes votar en este partido."
   return "Algo ha fallado. Inténtalo de nuevo."
@@ -153,4 +153,70 @@ export async function mvpTiebreaker(
     .from("mvp_tiebreakers")
     .insert({ match_id: matchId, player_id: player_id })
   return creationError ? errorMessageMvp(creationError) : null
+}
+
+export type PendingVotes = {
+  match_id: string
+  round: number
+  date: string | null
+  home: string
+  away: string
+}
+
+// Matches played by this member, with voting open and excluding their own vote
+export async function getPendingVotes(
+  memberId: string | undefined,
+): Promise<{ pending: PendingVotes[]; error: string | null }> {
+  const failure = { pending: [], error: "No se pudieron cargar las votaciones pendientes." }
+  if (!memberId) return { pending: [], error: null }
+
+  const { data: perfil, error } = await supabase
+    .from("players")
+    .select("id")
+    .eq("member_id", memberId)
+    .maybeSingle()
+  if (error) return failure
+  if (!perfil) return { pending: [], error: null }
+
+  const { data: appearances, error: errorPart } = await supabase
+    .from("appearances")
+    .select("match_id")
+    .eq("player_id", perfil.id)
+  if (errorPart) return failure
+  const played = appearances.map((a) => a.match_id)
+  if (played.length === 0) return { pending: [], error: null }
+
+  const [open, votes] = await Promise.all([
+    supabase.from("voting_mvp").select("match_id").eq("open", true).in("match_id", played),
+    supabase.from("votes_mvp").select("match_id").in("match_id", played),
+  ])
+  if (open.error || votes.error) return failure
+
+  const voted = new Set(votes.data.map((v) => v.match_id))
+  const pendingIds = open.data.flatMap((a) =>
+    a.match_id && !voted.has(a.match_id) ? [a.match_id] : [],
+  )
+  if (pendingIds.length === 0) return { pending: [], error: null }
+
+  const [matches, teams] = await Promise.all([
+    supabase
+      .from("matches")
+      .select("id, round, date, home_id, away_id")
+      .in("id", pendingIds)
+      .order("date"),
+    supabase.from("teams").select("id, name"),
+  ])
+  if (matches.error || teams.error) return failure
+
+  const names = new Map(teams.data.map((t) => [t.id, t.name]))
+  return {
+    pending: matches.data.map((m) => ({
+      match_id: m.id,
+      round: m.round,
+      date: m.date,
+      home: names.get(m.home_id) ?? "Equipo",
+      away: names.get(m.away_id) ?? "Equipo",
+    })),
+    error: null,
+  }
 }

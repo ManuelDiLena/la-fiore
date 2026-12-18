@@ -57,7 +57,7 @@ export function Stats() {
     <div className="flex flex-col gap-4 md:gap-6">
       {header}
 
-      <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
         <PlayerRankings
           title="Goleadores"
           ranking="goals"
@@ -69,6 +69,12 @@ export function Stats() {
           ranking="assists"
           rows={ranking(players, "assists")}
           empty="Todavía no se ha registrado ninguna asistencia."
+        />
+        <PlayerRankings
+          title="MVP"
+          ranking="mvps"
+          rows={ranking(players, "mvps")}
+          empty="Todavía no se ha decidido ningún MVP."
         />
       </div>
 

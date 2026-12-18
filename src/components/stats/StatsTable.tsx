@@ -7,6 +7,7 @@ const criteria: { value: Criterion; text: string }[] = [
   { value: "goals", text: "Goles" },
   { value: "assists", text: "Asistencias" },
   { value: "ga", text: "G+A" },
+  { value: "mvps", text: "MVP" },
   { value: "matches", text: "Partidos" },
 ]
 
@@ -54,6 +55,9 @@ export function StatsTable({ players }: { players: PlayerStats[] }) {
               <th scope="col" className="px-2 py-3 text-center font-medium" title="Goles + asistencias">
                 G+A
               </th>
+              <th scope="col" className="px-2 py-3 text-center font-medium" title="Veces MVP del partido">
+                MVP
+              </th>
               <th scope="col" className="px-4 py-3 text-center font-medium" title="Propias puertas">
                 PP
               </th>
@@ -73,6 +77,7 @@ export function StatsTable({ players }: { players: PlayerStats[] }) {
                 <td className="px-2 py-2.5 text-center font-semibold tabular-nums">{p.goals}</td>
                 <td className="px-2 py-2.5 text-center font-semibold tabular-nums">{p.assists}</td>
                 <td className="px-2 py-2.5 text-center tabular-nums">{p.goals + p.assists}</td>
+                <td className="px-2 py-2.5 text-center font-semibold tabular-nums">{p.mvps}</td>
                 <td className="px-4 py-2.5 text-center tabular-nums text-muted-foreground">
                   {p.own_goals}
                 </td>
@@ -82,7 +87,7 @@ export function StatsTable({ players }: { players: PlayerStats[] }) {
         </table>
       </div>
       <p className="px-4 py-3 text-xs text-muted-foreground">
-        PJ: partidos jugados · G: goles · A: asistencias · PP: propias puertas (no cuentan como gol)
+        PJ: partidos jugados · G: goles · A: asistencias · MVP: veces elegido mejor jugador del partido · PP: propias puertas (no cuentan como gol)
       </p>
     </section>
   )

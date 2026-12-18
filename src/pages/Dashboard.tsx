@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { CalendarCheck, Target, Trophy, Volleyball } from "lucide-react"
 import { NextMatchCard } from "@/components/dashboard/NextMatchCard"
+import { MvpReminder } from "@/components/dashboard/MvpReminder"
 import { RecentResults } from "@/components/dashboard/RecentResults"
 import { SectionCard } from "@/components/dashboard/SectionCard"
 import { SquadPreview } from "@/components/dashboard/SquadPreview"
@@ -43,6 +44,8 @@ export function Dashboard() {
           Resumen de la temporada · Datos de ejemplo
         </p>
       </div>
+
+      <MvpReminder />
 
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatCard

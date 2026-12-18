@@ -9,6 +9,7 @@ export type PlayerStats = {
   goals: number
   assists: number
   own_goals: number
+  mvps: number
 }
 
 export type Stats = {
@@ -52,6 +53,7 @@ export async function getStats(): Promise<{
         goals: f?.goals ?? 0,
         assists: f?.assists ?? 0,
         own_goals: f?.own_goals ?? 0,
+        mvps: f?.mvps ?? 0,
       }
     })
     // Players who are no longer in the squad are only listed if they played this season

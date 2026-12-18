@@ -1,5 +1,5 @@
-export type Ranking = "goals" | "assists" | "own_goals"
-export type Criterion = "goals" | "assists" | "ga" | "matches"
+export type Ranking = "goals" | "assists" | "own_goals" | "mvps"
+export type Criterion = "goals" | "assists" | "ga" | "matches" | "mvps"
 
 type WithStats = {
   fullname: string
@@ -7,9 +7,10 @@ type WithStats = {
   goals: number
   assists: number
   own_goals: number
+  mvps: number
 }
 
-// Ranking: only those with a score of at least 1. Ties share the same position (1, 2, 2, 4).
+// Course ranking: only those with a score of at least 1. Ties share the same position (1, 2, 2, 4).
 // This includes all those that fall within the position limit.
 export function ranking<T extends WithStats>(
   players: T[],
@@ -30,7 +31,7 @@ export function ranking<T extends WithStats>(
 const value = (p: WithStats, criterion: Criterion) =>
   criterion === "ga" ? p.goals + p.assists : p[criterion]
 
-// Sort order for the entire table: by the chosen criterion, then goals + assists, and then fullname
+// Sort order for the full table: by the chosen criterion, then goals + assists, and then fullfullname
 export function sortTable<T extends WithStats>(players: T[], criterion: Criterion): T[] {
   return [...players].sort(
     (a, b) =>
