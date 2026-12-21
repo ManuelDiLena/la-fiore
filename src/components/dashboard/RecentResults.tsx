@@ -1,3 +1,4 @@
+import { TeamShield } from "@/components/shields/TeamShield"
 import { formatShortDate } from "@/lib/format"
 import { getOutcome, type Outcome } from "@/lib/dashboard"
 import { cn } from "@/lib/utils"
@@ -27,6 +28,7 @@ export function RecentResults({ results }: { results: MatchResult[] }) {
               <span aria-hidden="true">{outcome}</span>
               <span className="sr-only">{outcomes[outcome].label}</span>
             </span>
+            <TeamShield name={result.rival} className="h-8" decorative />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{result.rival}</p>
               <p className="text-xs text-muted-foreground">

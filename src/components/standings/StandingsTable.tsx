@@ -1,4 +1,5 @@
 import type { Tiebreaker, SortRow } from "@/lib/sortStandings"
+import { TeamShield } from "@/components/shields/TeamShield"
 import { cn } from "@/lib/utils"
 
 const notes: Record<Tiebreaker, string> = {
@@ -62,9 +63,12 @@ export function StandingsTable({ rows }: { rows: SortRow[] }) {
             >
               <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{row.position}</td>
               <td className="px-2 py-2.5">
-                <span className={cn(row.our_own && "font-bold")}>{row.name}</span>
+                <span className="flex items-center gap-2">
+                  <TeamShield name={row.name} className="h-6" decorative />
+                  <span className={cn(row.our_own && "font-bold")}>{row.name}</span>
+                </span>
                 {row.tiebreaker && row.pj > 0 && (
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block pl-[calc(1.3rem+0.5rem)] text-xs text-muted-foreground">
                     {notes[row.tiebreaker]}
                   </span>
                 )}

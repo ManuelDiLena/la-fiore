@@ -35,7 +35,7 @@ function PlayerCard({
   const showStatus = player.active && player.status !== "disponible"
 
   return (
-    <Card className={cn("relative", !player.active && "opacity-60")}>
+    <Card className={cn("relative", !player.active && "opacity-75")}>
       <CardContent className="flex items-center gap-4">
         <span
           className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-primary-foreground tabular-nums"

@@ -1,15 +1,18 @@
 type ShieldProps = {
   className?: string
   withName?: boolean
+  // Next to the name in text: the screen reader does not need to announce it
+  decorative?: boolean
 }
 
-export function FioreShield({ className, withName = true }: ShieldProps) {
+export function FioreShield({ className, withName = true, decorative = false }: ShieldProps) {
   return (
     <svg
       viewBox="0 0 200 230"
       className={className}
-      role="img"
-      aria-label="Escudo de La Fiore"
+      {...(decorative
+        ? { "aria-hidden": true }
+        : { role: "img", "aria-label": "Escudo de La Fiore" })}
     >
       <path
         d="M16 14H184V112C184 168 148 200 100 220C52 200 16 168 16 112Z"

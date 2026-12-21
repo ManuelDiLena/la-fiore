@@ -18,7 +18,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b border-sidebar-border p-4">
-        <FioreShield className="w-11 shrink-0" withName={false} />
+        <FioreShield className="w-11 shrink-0" withName={false} decorative />
         <div>
           <p className="text-lg leading-tight font-bold">La Fiore</p>
           <p className="text-xs text-lavanda">Fútbol 7</p>
@@ -35,7 +35,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    "flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors",
                     isActive
                       ? "bg-sidebar-primary text-sidebar-primary-foreground"
                       : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",

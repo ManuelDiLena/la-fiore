@@ -37,15 +37,13 @@ export function MatchRow({
   onEdit,
   onResult,
 }: MatchRowProps) {
-  console.log('OWN ID:', ownId);
-  const home = teams.get(match.home_id)?.name ?? "Team"
-  const away = teams.get(match.away_id)?.name ?? "Team"
+  const home = teams.get(match.home_id)?.name ?? "Equipo"
+  const away = teams.get(match.away_id)?.name ?? "Equipo"
   const homeIsOurs = ownId !== undefined && match.home_id === ownId
   const awayIsOurs = ownId !== undefined && match.away_id === ownId
   const isOurs = homeIsOurs || awayIsOurs
 
   const result = isOurs && ownId ? resultFor(match, ownId) : null
-  console.log('RESULT:', result);
   const playedMatch = match.status === "jugado"
   const pendingMatch =
     match.status === "programado" &&

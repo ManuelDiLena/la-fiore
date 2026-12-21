@@ -198,7 +198,7 @@ export function SquadSelectionCard({
       )}
 
       <details className="group">
-        <summary className="cursor-pointer text-sm font-medium text-primary">
+        <summary className="cursor-pointer text-sm font-medium text-lavanda">
           {isStaff ? "Ver y editar las respuestas" : "Ver quién ha respondido"}
         </summary>
         <ul className="mt-2 divide-y divide-border rounded-lg border border-border">

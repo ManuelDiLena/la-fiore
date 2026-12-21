@@ -1,6 +1,7 @@
-import { CalendarDays, Clock, MapPin, Shield } from "lucide-react"
+import { CalendarDays, Clock, MapPin } from "lucide-react"
 import { Link } from "react-router"
 import { FioreShield } from "@/components/FioreShield"
+import { TeamShield } from "@/components/shields/TeamShield"
 import { Badge } from "@/components/ui/badge"
 import { responses } from "@/config/responses"
 import { formatDateLongMatch, formatTimeMatch } from "@/lib/format"
@@ -10,13 +11,9 @@ function Team({ name, isOurs }: { name: string; isOurs: boolean }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
       {isOurs ? (
-        <FioreShield className="h-20 md:h-28" withName={false} />
+        <FioreShield className="h-20 md:h-28" withName={false} decorative />
       ) : (
-        <Shield
-          className="size-20 text-white/50 md:size-28"
-          strokeWidth={1}
-          aria-hidden="true"
-        />
+        <TeamShield name={name} className="h-20 md:h-28" decorative />
       )}
       <p className="text-sm font-bold text-balance md:text-xl">{name}</p>
     </div>

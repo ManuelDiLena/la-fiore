@@ -6,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { TeamShield } from "@/components/shields/TeamShield"
 import type { SortRow } from "@/lib/sortStandings"
 import { cn } from "@/lib/utils"
 
@@ -35,8 +36,11 @@ export function StandingsTable({ rows }: { rows: SortRow[] }) {
             className={cn(row.our_own && "bg-primary/30 font-semibold")}
           >
             <TableCell className={numberCell}>{row.position}</TableCell>
-            <TableCell className="max-w-28 truncate px-1.5 sm:max-w-none">
-              {row.name}
+            <TableCell className="max-w-36 truncate px-1.5 sm:max-w-none" title={row.name}>
+              <span className="flex min-w-0 items-center gap-2">
+                <TeamShield name={row.name} className="h-5" decorative />
+                <span className="truncate">{row.name}</span>
+              </span>
             </TableCell>
             <TableCell className={numberCell}>{row.pj}</TableCell>
             <TableCell className={numberCell}>{row.g}</TableCell>

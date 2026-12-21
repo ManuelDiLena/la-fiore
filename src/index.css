@@ -71,7 +71,7 @@
 
   --destructive: #f87171;
   --border: #33254f;
-  --input: #3d2d5e;
+  --input: #7d6ca6; /* contrast >= 3:1 against the cards (WCAG 1.4.11) */
   --ring: #a78bfa;
 
   --chart-1: #8b5cf6;
@@ -88,6 +88,29 @@
   --sidebar-accent-foreground: #f5f3ff;
   --sidebar-border: #33254f;
   --sidebar-ring: #a78bfa;
+}
+
+/* Touch screens: controls of at least 44 px */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  [data-slot="select-trigger"],
+  [data-slot="input"] {
+    min-height: 2.75rem;
+  }
+  [data-slot="button"][data-size^="icon"] {
+    min-width: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer base {
