@@ -13,7 +13,7 @@ export function MvpReminder() {
 
   return (
     <section
-      aria-label="Votaciones pending"
+      aria-label="Votaciones pendientes"
       className="flex flex-col gap-3 rounded-xl border border-primary bg-primary/10 p-4"
     >
       <h2 className="flex items-center gap-2 font-semibold">

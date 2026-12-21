@@ -36,9 +36,9 @@ function errorMessage(error: DbError): string {
   if (m.includes("seasons_points_")) return "Los puntos deben estar entre 0 y 10."
   if (m.includes("seasons_name_check"))
     return "El nombre de la temporada debe tener entre 1 y 100 caracteres."
-  if (m.includes("teams_name_idx")) return "Ya existe un team con ese name."
+  if (m.includes("teams_name_idx")) return "Ya existe un equipo con ese nombre."
   if (m.includes("teams_name_check"))
-    return "El nombre del team debe tener entre 1 y 60 caracteres."
+    return "El nombre del equipo debe tener entre 1 y 60 caracteres."
   if (m.includes("matches_home_fkey") || m.includes("matches_away_fkey"))
     return "Alguno de los equipos que quitas tiene partidos en esta temporada. Elimina esos partidos primero."
   if (error.code === "42501" || m.includes("Solo el admin"))

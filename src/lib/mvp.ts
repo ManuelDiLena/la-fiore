@@ -85,9 +85,9 @@ function errorMessageMvp(error: { code?: string; message: string }): string {
   if (m.includes("votes_mvp_candidate_fkey") || m.includes("mvp_tiebreakers_player_fkey"))
     return "Solo se puede elegir a quienes jugaron el partido."
   if (m.includes("votes_mvp_voter_fkey"))
-    return "Solo votan los players que han jugado el partido."
+    return "Solo votan los jugadores que han jugado el partido."
   if (error.code === "42501" || m.includes("row-level security"))
-    return "La votación está open o no puedes votar en este partido."
+    return "La votación está abierta o no puedes votar en este partido."
   return "Algo ha fallado. Inténtalo de nuevo."
 }
 

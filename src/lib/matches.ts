@@ -31,7 +31,7 @@ export async function getLeague(): Promise<{ league: League | null; error: strin
       .order("pitch"),
   ])
   if (teams.error || matches.error) {
-    return { league: null, error: "No se pudieron cargar los matches." }
+    return { league: null, error: "No se pudieron cargar los partidos." }
   }
   return {
     league: { season, teams: teams.data, matches: matches.data },
@@ -58,6 +58,7 @@ export function nextMatch(matches: Match[], teamId: string, now: Date) {
 // G, E or D from the team’s perspective; null if there is no result
 export function resultFor(match: Match, teamId: string) {
   if (
+    !teamPlay(match, teamId) ||
     match.status !== "jugado" ||
     match.goals_home === null ||
     match.goals_away === null
@@ -94,9 +95,9 @@ function errorMessageMatch(error: { code?: string; message: string }) {
   if (m.includes("matches_date_required"))
     return "Indica el día y la hora del partido (solo un partido aplazado puede quedar sin fecha). Puedes hacerlo con el lápiz."
   if (m.includes("matches_played_with_score") || m.includes("matches_goals_together"))
-    return "Un partido jugado necesita marcador, y solo los matches jugados lo tienen."
+    return "Un partido jugado necesita marcador, y solo los partidos jugados lo tienen."
   if (m.includes("matches_goals_")) return "Los goles deben estar entre 0 y 99."
-  if (m.includes("matches_round_check")) return "La round debe ser mayor que 0."
+  if (m.includes("matches_round_check")) return "La jornada debe ser mayor que 0."
   if (m.includes("matches_home_fkey") || m.includes("matches_away_fkey"))
     return "Los dos equipos deben participar en esta temporada."
   if (m.includes("matches_pitch_check"))

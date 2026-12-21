@@ -20,7 +20,7 @@ type Result = string | null
 function errorMessage(error: { code?: string; message: string }) {
   const m = error.message
   if (m.includes("players_jersey_number_active_idx"))
-    return "Ese dorsal ya lo tiene otro jugador en active."
+    return "Ese dorsal ya lo tiene otro jugador en activo."
   if (m.includes("players_jersey_number_check"))
     return "El dorsal debe estar entre 1 y 99."
   if (m.includes("players_fullname_check"))

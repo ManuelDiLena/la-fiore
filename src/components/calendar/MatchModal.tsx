@@ -61,7 +61,7 @@ function TeamSelector({ id, label, value, teams, onChange }: TeamSelectorProps) 
       <Label htmlFor={id}>{label}</Label>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger id={id} className="w-full">
-          <SelectValue placeholder="Elige un team" />
+          <SelectValue placeholder="Elige un equipo" />
         </SelectTrigger>
         <SelectContent>
           {teams.map((team) => (

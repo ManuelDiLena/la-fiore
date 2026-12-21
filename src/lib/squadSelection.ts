@@ -60,9 +60,9 @@ export async function getSquadSelectionData(
 
 function errorMessageAvailability(error: { code?: string; message: string }): string {
   if (error.code === "42501" || error.message.includes("row-level security"))
-    return "La convocatoria está closed o el partido ya ha empezado, así que no se puede cambiar esta respuesta."
+    return "La convocatoria está cerrada o el partido ya ha empezado, así que no se puede cambiar esta respuesta."
   if (error.message.includes("Solo se marca la disponibilidad"))
-    return "Solo se marca la disponibilidad en matches programados de La Fiore."
+    return "Solo se marca la disponibilidad en partidos programados de La Fiore."
   return "Algo ha fallado. Inténtalo de nuevo."
 }
 

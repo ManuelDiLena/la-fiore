@@ -44,8 +44,8 @@ function List({ matches, teams }: { matches: Match[]; teams: Map<string, Team> }
   return (
     <div className="flex flex-col gap-4">
       {shown.map((match, indice) => {
-        const home = teams.get(match.home_id)?.name ?? "Team"
-        const away = teams.get(match.away_id)?.name ?? "Team"
+        const home = teams.get(match.home_id)?.name ?? "Equipo"
+        const away = teams.get(match.away_id)?.name ?? "Equipo"
         return (
           <SquadSelectionCard
             key={match.id}

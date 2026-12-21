@@ -2,7 +2,7 @@ import { CalendarDays, Clock, MapPin, Shield } from "lucide-react"
 import { Link } from "react-router"
 import { FioreShield } from "@/components/FioreShield"
 import { Badge } from "@/components/ui/badge"
-import { TEAM_NAME } from "@/data/mock"
+import { responses } from "@/config/responses"
 import { formatDateLongMatch, formatTimeMatch } from "@/lib/format"
 import type { NextMatch } from "@/types"
 
@@ -24,7 +24,9 @@ function Team({ name, isOurs }: { name: string; isOurs: boolean }) {
 }
 
 export function NextMatchCard({ match }: { match: NextMatch }) {
-  const us = <Team name={TEAM_NAME} isOurs />
+  const availability = match.availability
+  const myResponse = responses.find((r) => r.value === availability?.mine)
+  const us = <Team name={match.ownName} isOurs />
   const them = <Team name={match.rival} isOurs={false} />
 
   return (
@@ -62,11 +64,33 @@ export function NextMatchCard({ match }: { match: NextMatch }) {
         </li>
       </ul>
 
+      {availability && (
+        <div className="mt-5 flex flex-col items-center gap-1.5 text-center text-sm">
+          <p>
+            <span className="font-semibold">Convocatoria {availability.state}</span>
+            {" · "}
+            {availability.going.length} van · {availability.doubt} con duda ·{" "}
+            {availability.notGoing} no van · {availability.pending} sin responder
+          </p>
+          {myResponse && <p>Tu respuesta: {myResponse.button}</p>}
+          {availability.going.length > 0 && (
+            <details className="max-w-full">
+              <summary className="cursor-pointer underline-offset-2 hover:underline">
+                Ver quién va
+              </summary>
+              <p className="mt-1 text-balance">{availability.going.join(", ")}</p>
+            </details>
+          )}
+        </div>
+      )}
+
       <Link
         to="/convocatorias"
         className="mt-6 block rounded-lg bg-white px-6 py-2.5 text-center text-sm font-semibold text-fiore transition-colors hover:bg-secondary md:mx-auto md:w-fit"
       >
-        Ver convocatoria
+        {availability?.state === "abierta" && !availability.mine
+          ? "Responder ahora"
+          : "Ver convocatoria"}
       </Link>
     </section>
   )

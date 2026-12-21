@@ -1,47 +1,61 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { CalendarCheck, Target, Trophy, Volleyball } from "lucide-react"
-import { NextMatchCard } from "@/components/dashboard/NextMatchCard"
 import { MvpReminder } from "@/components/dashboard/MvpReminder"
+import { NextMatchSection } from "@/components/dashboard/NextMatchSection"
 import { RecentResults } from "@/components/dashboard/RecentResults"
 import { SectionCard } from "@/components/dashboard/SectionCard"
 import { SquadPreview } from "@/components/dashboard/SquadPreview"
 import { StandingsTable } from "@/components/dashboard/StandingsTable"
 import { StatCard } from "@/components/dashboard/StatCard"
-import { TEAM_NAME, players, results, standings } from "@/data/mock"
-import { buildStandings, getSummary } from "@/lib/stats"
 import { useLeague } from "@/hooks/useLeague"
+import { usePlayers } from "@/hooks/usePlayers"
+import { useStandings } from "@/hooks/useStandings"
+import { latestResults, squadPreview, winPercentage } from "@/lib/dashboard"
 import { nextMatch } from "@/lib/matches"
-import type { NextMatch } from "@/types"
+import { cn } from "@/lib/utils"
+
+const SQUAD_SHOWN = 8
+
+function Message({ children, alert = false }: { children: ReactNode; alert?: boolean }) {
+  return (
+    <p
+      role={alert ? "alert" : "status"}
+      className={cn("py-2 text-sm", alert ? "text-destructive" : "text-muted-foreground")}
+    >
+      {children}
+    </p>
+  )
+}
 
 export function Dashboard() {
-  const summary = getSummary(results)
-  const table = buildStandings(standings)
-  const index = table.findIndex((row) => row.team === TEAM_NAME)
-  const lastResults = results.slice(-5).reverse()
-
-  const { league, loading } = useLeague()
+  const league = useLeague()
+  const table = useStandings()
+  const squad = usePlayers()
   const [now] = useState(() => new Date())
-  const own = league?.teams.find((t) => t.our_own)
-  const next = league && own ? nextMatch(league.matches, own.id, now) : undefined
 
-  let isNext: NextMatch | null = null
-  if (league && own && next?.date) {
-    const rivalId = next.home_id === own.id ? next.away_id : next.home_id
-    isNext = {
-      rival: league.teams.find((t) => t.id === rivalId)?.name ?? "Rival",
-      date: next.date,
-      venue: next.pitch ? `Campo ${next.pitch}` : "Campo por confirmar",
-      round: next.round,
-      isHome: next.home_id === own.id,
-    }
-  }
+  const own = league.league?.teams.find((t) => t.our_own)
+  const ownRow = table.standings?.rows.find((r) => r.our_own)
+  const next = league.league && own ? nextMatch(league.league.matches, own.id, now) : undefined
+  const results =
+    league.league && own
+      ? latestResults(league.league.matches, league.league.teams, own.id)
+      : []
+  const players = squadPreview(squad.players)
+
+  // Without matches played, a position or a percentage would mean nothing
+  const played = ownRow?.pj ?? 0
+  const percentage = ownRow ? winPercentage(ownRow.g, played) : null
+  const dash = "–"
+
+  const noSeason = !league.loading && !league.error && !league.league
+  const seasonName = league.league?.season.name ?? table.standings?.season.name
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
       <div>
         <h1 className="text-2xl font-bold md:text-3xl">Dashboard</h1>
         <p className="text-muted-foreground">
-          Resumen de la temporada · Datos de ejemplo
+          {seasonName ? `Resumen de la temporada · ${seasonName}` : "Resumen de la temporada"}
         </p>
       </div>
 
@@ -50,47 +64,73 @@ export function Dashboard() {
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatCard
           label="Posición"
-          value={`${index + 1}º`}
-          detail={`${table[index].points} puntos`}
+          value={ownRow && played > 0 ? `${ownRow.position}º` : dash}
+          detail={ownRow ? `${ownRow.pts} puntos` : "Sin clasificación"}
           icon={Trophy}
         />
         <StatCard
           label="Partidos"
-          value={summary.played}
-          detail={`${summary.drawn} E · ${summary.lost} D`}
+          value={ownRow ? played : dash}
+          detail={ownRow ? `${ownRow.e} E · ${ownRow.d} D` : "Sin datos"}
           icon={CalendarCheck}
         />
         <StatCard
           label="Victorias"
-          value={summary.won}
-          detail={`${Math.round((summary.won / summary.played) * 100)}% de los matches`}
+          value={ownRow ? ownRow.g : dash}
+          detail={
+            percentage === null ? "Aún sin partidos jugados" : `${percentage}% de los partidos`
+          }
           icon={Target}
         />
         <StatCard
           label="Goles"
-          value={summary.goalsFor}
-          detail={`${summary.goalsAgainst} en contra`}
+          value={ownRow ? ownRow.gf : dash}
+          detail={ownRow ? `${ownRow.gc} en contra` : "Sin datos"}
           icon={Volleyball}
         />
       </div>
 
-      {isNext ? (
-        <NextMatchCard match={isNext} />
+      {league.league && own && next ? (
+        <NextMatchSection match={next} own={own} teams={league.league.teams} />
       ) : (
         <section className="rounded-2xl border border-lavanda/30 bg-card p-6 text-center text-muted-foreground">
-          {loading
+          {league.loading
             ? "Cargando el próximo partido..."
-            : "No hay próximos partidos programados."}
+            : league.error
+              ? league.error
+              : noSeason
+                ? "Todavía no hay una temporada actual configurada."
+                : "No hay próximos partidos programados."}
         </section>
       )}
 
       <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
         <SectionCard title="Últimos resultados" to="/partidos" linkLabel="Ver todos">
-          <RecentResults results={lastResults} />
+          {league.loading ? (
+            <Message>Cargando...</Message>
+          ) : league.error ? (
+            <Message alert>{league.error}</Message>
+          ) : results.length === 0 ? (
+            <Message>Todavía no se ha jugado ningún partido.</Message>
+          ) : (
+            <RecentResults results={results} />
+          )}
         </SectionCard>
 
-        <SectionCard title="Plantilla" to="/plantilla" linkLabel="Ver completa">
-          <SquadPreview players={players} />
+        <SectionCard
+          title="Plantilla"
+          to="/plantilla"
+          linkLabel={players.length > SQUAD_SHOWN ? `Ver completa (${players.length})` : "Ver completa"}
+        >
+          {squad.loading ? (
+            <Message>Cargando...</Message>
+          ) : squad.error ? (
+            <Message alert>{squad.error}</Message>
+          ) : players.length === 0 ? (
+            <Message>Todavía no hay jugadores en la plantilla.</Message>
+          ) : (
+            <SquadPreview players={players.slice(0, SQUAD_SHOWN)} />
+          )}
         </SectionCard>
 
         <SectionCard
@@ -99,7 +139,15 @@ export function Dashboard() {
           linkLabel="Ver tabla"
           className="lg:col-span-2"
         >
-          <StandingsTable rows={table} />
+          {table.loading ? (
+            <Message>Cargando...</Message>
+          ) : table.error ? (
+            <Message alert>{table.error}</Message>
+          ) : !table.standings || table.standings.rows.length === 0 ? (
+            <Message>Todavía no hay equipos en la clasificación.</Message>
+          ) : (
+            <StandingsTable rows={table.standings.rows} />
+          )}
         </SectionCard>
       </div>
     </div>

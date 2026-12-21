@@ -53,7 +53,7 @@ export function Stats() {
     return (
       <div className="flex flex-col gap-4">
         {header}
-        <p className="text-muted-foreground">Todavía no hay una season actual configurada.</p>
+        <p className="text-muted-foreground">Todavía no hay una temporada actual configurada.</p>
       </div>
     )
   }
@@ -95,7 +95,7 @@ export function Stats() {
         >
           <h2 className="font-semibold">Propias puertas</h2>
           <p className="text-sm text-muted-foreground">
-            No cuentan como gol del player.{" "}
+            No cuentan como gol del jugador.{" "}
             {own.map(({ player }) => `${player.fullname} (${player.own_goals})`).join(", ")}
           </p>
         </section>

@@ -22,10 +22,11 @@ import { formatDateLongMatch, formatTimeMatch } from "@/lib/format"
 import type { Match } from "@/lib/matches"
 import { cn } from "@/lib/utils"
 
+// Keys = values of the DB enum player_status ("disponible" shows no warning)
 const playerStates: Record<string, string> = {
-  injured: "Lesionado",
-  absent: "Ausente",
-  other: "No disponible",
+  lesionado: "Lesionado",
+  ausente: "Ausente",
+  otro: "No disponible",
 }
 
 const NO_RESPONSE = "sin"

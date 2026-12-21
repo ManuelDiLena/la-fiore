@@ -48,7 +48,7 @@ export function Matches() {
   const header = (
     <div>
       <h1 className="text-2xl font-bold md:text-3xl">Partidos</h1>
-      <p className="text-muted-foreground">Historial de La Fiore en todas las seasons</p>
+      <p className="text-muted-foreground">Historial de La Fiore en todas las temporadas</p>
     </div>
   )
 
@@ -82,7 +82,7 @@ export function Matches() {
       <div className="flex flex-col gap-4">
         {header}
         <p className="text-muted-foreground">
-          Todavía no se ha jugado ningún match. Aquí irá quedando el historial de todas las seasons.
+          Todavía no se ha jugado ningún partido. Aquí irá quedando el historial de todas las temporadas.
         </p>
       </div>
     )

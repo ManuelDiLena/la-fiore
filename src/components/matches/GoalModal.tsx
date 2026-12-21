@@ -43,7 +43,7 @@ const NONE = "ninguno"
 
 const types: { value: GoalType; name: string }[] = [
   { value: "goal", name: "Gol de La Fiore" },
-  { value: "own_goal", name: "Propia puerta de un player de La Fiore" },
+  { value: "own_goal", name: "Propia puerta de un jugador de La Fiore" },
   { value: "rival_goal", name: "Propia puerta de un rival" },
 ]
 

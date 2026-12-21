@@ -93,7 +93,7 @@ export function Seasons() {
       {header}
 
       <p className="text-sm text-muted-foreground">
-        Los matches de cada temporada se añaden desde el Calendario, que trabaja siempre con la
+        Los partidos de cada temporada se añaden desde el Calendario, que trabaja siempre con la
         temporada actual.
       </p>
 

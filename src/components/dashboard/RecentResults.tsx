@@ -1,5 +1,5 @@
 import { formatShortDate } from "@/lib/format"
-import { getOutcome, type Outcome } from "@/lib/stats"
+import { getOutcome, type Outcome } from "@/lib/dashboard"
 import { cn } from "@/lib/utils"
 import type { MatchResult } from "@/types"
 
